@@ -1,0 +1,37 @@
+/* Monetra: toolbar popup. This month at a glance, and the lines. */
+
+body { width: 360px; background: var(--black); }
+
+.topbar { display: flex; align-items: center; gap: 10px; padding: 14px 16px 4px; }
+.topbar img { border-radius: 8px; }
+.topbar .name { font: 800 13px/1 var(--display); letter-spacing: 0.16em; text-transform: uppercase; }
+.topbar .ver { margin-left: auto; font-size: 12px; color: var(--faint); }
+
+main { padding: 12px 14px 14px; display: grid; gap: 14px; }
+
+.month { padding: 18px; border: 1px solid var(--hair); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-sm); }
+.month .total { margin: 8px 0 4px; font: 700 44px/0.95 var(--display); letter-spacing: -0.05em; }
+.month .total .cur { color: var(--faint); font-weight: 500; }
+.month .meta { font-size: 14px; color: var(--dim); }
+.delta { font-weight: 700; }
+.delta.up { color: var(--danger-dim); }
+.delta.down { color: var(--accent-ink); }
+.spark { display: flex; align-items: flex-end; gap: 2px; height: 40px; margin-top: 14px; }
+.spark i { flex: 1; background: var(--heat-1); border-radius: 2px; min-height: 2px; }
+.spark i.today { background: var(--accent-ink); }
+
+.lines-card { padding: 6px 16px; border: 1px solid var(--hair); border-radius: var(--r-lg); background: var(--surface); }
+.lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.lines li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--hair); font-size: 14px; }
+.lines li:last-child { border-bottom: 0; }
+.lines b { font-weight: 650; }
+.lines .grow { flex: 1; }
+.lines .faint { font-size: 12px; }
+
+.empty { text-align: center; padding: 22px 14px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--hair); }
+.empty b { display: block; font: 700 18px/1.2 var(--display); margin-bottom: 6px; }
+.empty p { color: var(--dim); font-size: 14px; margin-bottom: 14px; }
+
+footer { display: flex; align-items: center; gap: 8px; padding: 0 14px 14px; }
+.spacer { flex: 1; }
+.privacy-note { font-size: 12px; color: var(--faint); text-align: center; }

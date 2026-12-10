@@ -1,0 +1,34 @@
+<!doctype html>
+<!-- Browser test for src/adapters/page-reader.js. Serve the project root
+     (npm run preview) and open /test/page-reader.html: it loads the fixture
+     in an iframe, runs inPage() there exactly as chrome.scripting would (the
+     function's source, not a closure), and prints PASS or FAIL. -->
+<html><head><meta charset="utf-8"></head><body><pre id="out">running…</pre>
+<iframe id="f" src="fixtures/orders-page.html" style="width:800px;height:600px"></iframe>
+<script type="module">
+import { inPage, pageReader } from '../src/adapters/page-reader.js';
+const out = document.getElementById('out');
+addEventListener('error', (e) => { out.textContent = 'FAIL\n' + e.message; });
+addEventListener('unhandledrejection', (e) => { out.textContent = 'FAIL\n' + (e.reason?.stack || e.reason); });
+const f = document.getElementById('f');
+await new Promise((r) => (f.contentDocument?.readyState === 'complete' ? r() : f.addEventListener('load', r)));
+const w = f.contentWindow;
+const run = new w.Function(`return (${inPage.toString()})`)();
+const res = await run({ knownIds: [], yearsBack: 2, settleMs: 200, maxRounds: 6 });
+const { normalize } = pageReader({ app: 'flipkart', store: 'Flipkart', category: 'Shopping' });
+const orders = (res.orders || []).map(normalize).sort((a, b) => b.at - a.at);
+const checks = [
+  ['ok', res.ok === true],
+  ['found 4 orders (incl. load more)', orders.length === 4],
+  ['ids from text', orders.map((o) => o.id).join() === 'OD3311223344,OD3311220000,OD3311110000,OD3300000001'],
+  ['struck MRP skipped', orders[0]?.gross === 142],
+  ['date + pm time', new Date(orders[0]?.at).getHours() === 19 && new Date(orders[0]?.at).getDate() === 12],
+  ['UPI', orders[0]?.payment === 'UPI'],
+  ['cancelled nets 0', orders[1]?.status === 'cancelled' && orders[1]?.net === 0],
+  ['Month-first date + grand total', orders[2]?.gross === 799 && new Date(orders[2]?.at).getMonth() === 1],
+  ['COD', orders[2]?.payment === 'Cash / COD'],
+  ['items read', orders[0]?.items.some((i) => i.name === 'Brown Bread')],
+];
+const failed = checks.filter(([, ok]) => !ok);
+out.textContent = (failed.length ? 'FAIL' : 'PASS') + '\n' + checks.map(([n, ok]) => `${ok ? '✓' : '✗'} ${n}`).join('\n') + '\n\n' + JSON.stringify(orders, null, 1);
+</script></body></html>

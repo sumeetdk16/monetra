@@ -1,0 +1,103 @@
+// The registry: every app Monetra can read, and every kind of spending.
+// Shared by the service worker, the Monetra page and the popup, so a name,
+// colour or origin is only ever written down once.
+//
+// Brand hues are used for identity only (a monogram tile, a line on the map),
+// No brand logos ship with the
+// extension.
+
+export const CATEGORIES = {
+  Food:      { label: 'Food',      color: '#da704d', glyph: 'bowl' },
+  Groceries: { label: 'Groceries', color: '#d9b23a', glyph: 'basket' },
+  Shopping:  { label: 'Shopping',  color: '#4285f4', glyph: 'bag' },
+  Fashion:   { label: 'Fashion',   color: '#a78bfa', glyph: 'tag' },
+  Other:     { label: 'Other',     color: '#9aa3af', glyph: 'dot' },
+};
+
+// ready: an adapter exists in src/adapters. Apps without one are listed so the
+// map is honest about what is coming, and cannot be connected yet.
+// beta: read from the site's own orders page (page-reader.js) and not yet
+// checked against a live account; the card says so.
+export const APPS = [
+  {
+    id: 'swiggy', name: 'Swiggy', mono: 'S', color: '#fc8019', category: 'Food',
+    note: 'Food and Instamart',
+    origins: ['https://www.swiggy.com/*'],
+    syncUrl: 'https://www.swiggy.com/my-account/orders',
+    ready: true,
+  },
+  {
+    id: 'zomato', name: 'Zomato', mono: 'Z', color: '#e23744', category: 'Food',
+    note: 'Delivery orders',
+    origins: ['https://www.zomato.com/*'],
+    syncUrl: 'https://www.zomato.com/',
+    ready: true,
+  },
+  {
+    id: 'amazon', name: 'Amazon', mono: 'a', color: '#ff9900', category: 'Shopping',
+    note: 'amazon.in, including Amazon Now',
+    origins: ['https://www.amazon.in/*'],
+    syncUrl: 'https://www.amazon.in/your-orders/orders',
+    ready: true,
+  },
+  {
+    id: 'flipkart', name: 'Flipkart', mono: 'F', color: '#2874f0', category: 'Shopping',
+    note: 'Including Minutes',
+    origins: ['https://www.flipkart.com/*'],
+    syncUrl: 'https://www.flipkart.com/account/orders',
+    ready: true, beta: true,
+  },
+  {
+    id: 'blinkit', name: 'Blinkit', mono: 'b', color: '#f8cb46', category: 'Groceries',
+    note: 'Groceries in minutes',
+    origins: ['https://blinkit.com/*'],
+    syncUrl: 'https://blinkit.com/account/orders',
+    ready: true, beta: true,
+  },
+  {
+    id: 'zepto', name: 'Zepto', mono: 'z', color: '#7b2ff7', category: 'Groceries',
+    note: 'Groceries in minutes',
+    origins: ['https://www.zeptonow.com/*'],
+    syncUrl: 'https://www.zeptonow.com/account/orders',
+    ready: true, beta: true,
+  },
+  {
+    id: 'jiomart', name: 'JioMart', mono: 'J', color: '#0a7dc2', category: 'Groceries',
+    note: 'Groceries and more',
+    origins: ['https://www.jiomart.com/*'],
+    syncUrl: 'https://www.jiomart.com/customer/orderhistory',
+    ready: true, beta: true,
+  },
+  {
+    id: 'myntra', name: 'Myntra', mono: 'M', color: '#ff3f6c', category: 'Fashion',
+    note: 'Fashion orders',
+    origins: ['https://www.myntra.com/*'],
+    syncUrl: 'https://www.myntra.com/my/orders',
+    ready: true, beta: true,
+  },
+];
+
+// Sample data is its own "app" so it can be shown, labelled and removed
+// without ever mixing with what you actually bought.
+export const SAMPLE_APP = {
+  id: 'sample', name: 'Sample data', mono: '·', color: '#5ee3b0', category: null,
+  note: 'Test data', origins: [], ready: true, sample: true,
+};
+
+export const ALL_APPS = [...APPS, SAMPLE_APP];
+
+export function appById(id) {
+  return ALL_APPS.find((a) => a.id === id) || null;
+}
+
+export function categoryOf(name) {
+  return CATEGORIES[name] || CATEGORIES.Other;
+}
+
+/** Which registered app owns this URL, if any. */
+export function appForUrl(url) {
+  if (!url) return null;
+  let host;
+  try { host = new URL(url).host; } catch { return null; }
+  return APPS.find((a) => a.origins.some((o) => new URL(o.replace('/*', '/')).host === host)) || null;
+}

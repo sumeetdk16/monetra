@@ -1,0 +1,55 @@
+{
+  "manifest_version": 3,
+  "name": "Monetra: Expense Intelligence",
+  "short_name": "Monetra",
+  "version": "0.1.0",
+  "description": "Your Money. Your Mantra. Your spending from shopping, food and payment apps in one dashboard. It all stays in this browser.",
+  "minimum_chrome_version": "117",
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "scripting"
+  ],
+  "optional_host_permissions": [
+    "https://www.swiggy.com/*",
+    "https://www.zomato.com/*",
+    "https://www.amazon.in/*",
+    "https://www.flipkart.com/*",
+    "https://blinkit.com/*",
+    "https://www.zeptonow.com/*",
+    "https://www.jiomart.com/*",
+    "https://www.myntra.com/*"
+  ],
+  "background": {
+    "service_worker": "src/background/service-worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Monetra",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://localhost:8765/site/*",
+        "http://127.0.0.1:8765/site/*"
+      ],
+      "js": [
+        "src/bridge/site-bridge.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}

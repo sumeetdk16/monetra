@@ -1,0 +1,206 @@
+// The page reader: one adapter for apps whose orders live only on a page that
+// the site draws in the browser (Blinkit, Zepto, Flipkart, Myntra, JioMart).
+//
+// The worker opens the app's own "My orders" page in a background tab, signed
+// in as you, and injects inPage(). It waits for the list to draw, then reads it
+// the way you would: it looks for the largest run of look-alike siblings that
+// each show a date and a rupee amount (one card per order), and pulls the date,
+// total, status, refund, items and payment out of each card's visible text.
+// It scrolls, or presses "Load more", until it meets an order it already has,
+// passes the "how far back" limit, or runs out of orders.
+//
+// Matching on what the page *says* rather than its class names keeps it working
+// across most redesigns. It is still unverified against live accounts: the
+// first sync of each app should be checked by eye against the site.
+
+import { makeOrder, normalizePayment, normalizeStatus, parseAmount } from '../shared/orders.js';
+
+/**
+ * Runs inside the app's tab. Serialised by chrome.scripting, so it must not
+ * reference anything outside itself; everything app-specific arrives in opts.
+ */
+export async function inPage(opts = {}) {
+  const { knownIds = [], yearsBack = 2, maxRounds = 40, settleMs = 1200 } = opts;
+  const known = new Set(knownIds);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+  const now = new Date();
+  const cutoff = new Date(now.getFullYear() - yearsBack, 0, 1).getTime();
+
+  const MON = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+  const M = '(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?';
+  const DATE_RES = [
+    new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+${M},?\\s*(\\d{4})?`, 'i'),     // 12 Mar 2025, 12th March
+    new RegExp(`\\b${M}\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s*(\\d{4})?`, 'i'),     // Mar 12, 2025
+    /\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})\b/,                              // 12/03/2025
+  ];
+  const MONEY = /(?:₹|rs\.?\s|inr\s)\s*([\d,]+(?:\.\d{1,2})?)/gi;
+
+  function findDate(text) {
+    // Prefer the date that follows "ordered / placed on", then any date.
+    const lead = text.match(/(?:ordered|placed|order date)(?:\s+on)?\s*:?\s*(.{0,70})/i);
+    for (const t of lead ? [lead[1], text] : [text]) {
+      for (let k = 0; k < DATE_RES.length; k++) {
+        const m = t.match(DATE_RES[k]);
+        if (!m) continue;
+        let d, mo, y;
+        if (k === 0) { d = +m[1]; mo = MON[m[2].slice(0, 3).toLowerCase()]; y = m[3]; }
+        else if (k === 1) { mo = MON[m[1].slice(0, 3).toLowerCase()]; d = +m[2]; y = m[3]; }
+        else { d = +m[1]; mo = +m[2] - 1; y = m[3]; }
+        if (!(d >= 1 && d <= 31 && mo >= 0 && mo <= 11)) continue;
+        y = y ? +(String(y).length === 2 ? `20${y}` : y) : now.getFullYear();
+        const tm = t.slice(m.index, m.index + 60).match(/(\d{1,2}):(\d{2})\s*(am|pm)?/i);
+        let h = 12, min = 0; // a date with no time lands at midday
+        if (tm) { h = +tm[1] % 12 + (/pm/i.test(tm[3] || '') ? 12 : 0); if (!tm[3]) h = +tm[1]; min = +tm[2]; }
+        let at = new Date(y, mo, d, h, min).getTime();
+        if (!m[3] && k < 2 && at > Date.now() + 864e5) at = new Date(y - 1, mo, d, h, min).getTime();
+        return at;
+      }
+    }
+    return null;
+  }
+  const hasDate = (t) => DATE_RES.some((re) => re.test(t));
+  const hasMoney = (t) => { MONEY.lastIndex = 0; return MONEY.test(t); };
+
+  /** Money in this card, skipping struck-out MRPs. */
+  function amounts(card) {
+    const struck = new Set([...card.querySelectorAll('s, del, strike, [style*="line-through"]')].map((e) => clean(e.textContent)));
+    const out = [];
+    const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+    let prev = '';
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const txt = clean(n.textContent);
+      if (!txt) continue;
+      const host = n.parentElement;
+      const isStruck = struck.has(txt) || getComputedStyle(host).textDecorationLine.includes('line-through');
+      MONEY.lastIndex = 0;
+      // "₹" can sit in its own node next to the number
+      const joined = /^(₹|rs\.?|inr)$/i.test(prev) ? `₹${txt}` : txt;
+      for (const m of joined.matchAll(MONEY)) if (!isStruck) out.push({ v: parseFloat(m[1].replace(/,/g, '')), at: joined });
+      prev = txt;
+    }
+    return out;
+  }
+
+  /** The biggest group of same-shaped siblings that each look like an order. */
+  function findCards() {
+    let best = null;
+    for (const el of document.body.querySelectorAll('*')) {
+      if (el.children.length < 2) continue;
+      const groups = new Map();
+      for (const c of el.children) {
+        const sig = `${c.tagName}.${String(c.className?.baseVal ?? c.className ?? '').replace(/\d+/g, '')}`;
+        if (!groups.has(sig)) groups.set(sig, []);
+        groups.get(sig).push(c);
+      }
+      for (const list of groups.values()) {
+        if (list.length < 2 && !(list.length === 1 && el.children.length === 1)) continue;
+        const hits = list.filter((c) => {
+          const t = c.innerText || '';
+          return t.length < 2500 && hasMoney(t) && hasDate(t);
+        });
+        if (hits.length >= 2 && (!best || hits.length > best.length)) best = hits;
+      }
+    }
+    return best || [];
+  }
+
+  function read(card) {
+    const text = clean(card.innerText);
+    const lines = (card.innerText || '').split('\n').map(clean).filter(Boolean);
+    const money = amounts(card);
+    const totalHit = money.find((m) => /total|paid|amount|grand|bill/i.test(m.at)) ||
+      (() => { const t = text.match(/(?:total|paid|amount|grand total|bill)\D{0,20}(?:₹|rs\.?)\s*([\d,]+(?:\.\d+)?)/i); return t && { v: parseFloat(t[1].replace(/,/g, '')) }; })();
+    const total = totalHit ? totalHit.v : money.reduce((mx, m) => Math.max(mx, m.v), 0);
+    const refundM = text.match(/refund(?:ed| of| amount)?[^₹\d]{0,30}(?:₹|rs\.?)\s*([\d,]+(?:\.\d+)?)/i);
+    const idM = text.match(/order\s*(?:id|no\.?|number|#)\s*[:#]?\s*([A-Z0-9][A-Z0-9-]{5,})/i);
+    const href = [...card.querySelectorAll('a[href]'), ...(card.matches('a[href]') ? [card] : [])]
+      .map((a) => a.getAttribute('href')).find((h) => /order/i.test(h || ''));
+    const hrefId = href && (href.match(/order_?id=([\w-]+)/i) || href.match(/orders?\/(?:details\/)?([\w-]{6,})/i) || [])[1];
+    const at = findDate(text);
+    const status = (text.match(/\b(delivered|cancell?ed|refunded|refund (?:initiated|processed|credited)|returned|return (?:complete|requested)|exchanged|on the way|out for delivery|shipped|arriving[^.,]{0,20}|order placed|confirmed|packed|failed|replaced)\b/i) || [])[1] || '';
+    const payment = (text.match(/\b(upi|g ?pay|google pay|phonepe|paytm|cash on delivery|cod|pay on delivery|credit card|debit card|card|net ?banking|wallet|amazon pay|pay ?later|supercoins?)\b/i) || [])[1] || '';
+    const skip = /₹|rs\.?\s?\d|order\s*(id|no|#)|^(view|track|help|reorder|rate|return|cancel|invoice|details|need help|buy again|write a review|exchange|paid|payment|pay |mode of payment)|^(upi|cash on delivery|cod|card|wallet|net ?banking)$/i;
+    const items = lines.filter((l) => l.length > 2 && l.length < 90 && !skip.test(l) && !hasDate(l) && !/^\d+\s*(items?|products?)$/i.test(l) && l !== status && !/^(delivered|cancell?ed|refunded|returned|shipped)/i.test(l)).slice(0, 6);
+    const id = idM?.[1] || hrefId || `p${at || 0}-${Math.round(total * 100)}-${(items[0] || '').slice(0, 24)}`;
+    return { id, at, total, refund: refundM ? parseFloat(refundM[1].replace(/,/g, '')) : 0, status, payment, items, text: text.slice(0, 400) };
+  }
+
+  // 1. wait for the list (or a sign-in wall, or an honest "no orders yet")
+  const signinWall = () =>
+    /login|signin|sign-in|auth/i.test(location.pathname) ||
+    (!!document.querySelector('input[type="password"], input[autocomplete="one-time-code"]')) ||
+    /\b(log ?in|sign ?in)\b.{0,40}\b(to (view|see) (your )?orders|continue)\b/i.test(document.body.innerText || '');
+  const emptyText = () => /\b(no (past |previous )?orders|haven'?t (placed|ordered)|you have not (placed|ordered)|start shopping)\b/i.test(document.body.innerText || '');
+  let cards = [];
+  for (let i = 0; i < 25; i++) {
+    cards = findCards();
+    if (cards.length) break;
+    if (i > 3 && signinWall()) return { ok: false, error: 'signin' };
+    if (i > 6 && emptyText()) return { ok: true, orders: [] };
+    await sleep(800);
+  }
+  if (!cards.length) {
+    if (signinWall()) return { ok: false, error: 'signin' };
+    if (emptyText()) return { ok: true, orders: [] };
+    return { ok: false, error: 'format', detail: 'Could not find a list of orders on the page.' };
+  }
+
+  // 2. read, then scroll or press "Load more" until there is nothing new
+  const seen = new Map();
+  let idle = 0;
+  for (let round = 0; round < maxRounds && idle < 3; round++) {
+    let fresh = 0, stop = false;
+    for (const card of findCards()) {
+      const o = read(card);
+      if (!o.at || !o.total) continue;
+      if (known.has(o.id)) stop = true;
+      if (o.at < cutoff) { stop = true; continue; }
+      if (!seen.has(o.id)) { seen.set(o.id, o); fresh++; }
+    }
+    if (stop) break;
+    idle = fresh ? 0 : idle + 1;
+    const more = [...document.querySelectorAll('button, a, [role="button"]')]
+      .find((b) => /^(load|show|view|see) more( orders)?$/i.test(clean(b.textContent)) && b.offsetParent);
+    if (more) more.click();
+    const last = cards[cards.length - 1];
+    last?.scrollIntoView({ block: 'end' });
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    for (let el = last?.parentElement; el && el !== document.body; el = el.parentElement) {
+      if (el.scrollHeight > el.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(el).overflowY)) { el.scrollTop = el.scrollHeight; break; }
+    }
+    await sleep(settleMs);
+    cards = findCards();
+  }
+  return { ok: true, orders: [...seen.values()] };
+}
+
+/**
+ * Build an adapter for one app. `store` is the shop's own name, `category`
+ * its usual kind of spending; `groceries` / `shopping` re-file one order
+ * when its card mentions them (Flipkart Minutes is groceries).
+ */
+export function pageReader({ app, store, category, groceries, shopping }) {
+  return {
+    inPage,
+    options: {},
+    pageOnly: true,
+    normalize(r) {
+      let cat = category;
+      if (groceries && new RegExp(groceries, 'i').test(r.text || '')) cat = 'Groceries';
+      else if (shopping && new RegExp(shopping, 'i').test(r.text || '')) cat = 'Shopping';
+      return makeOrder({
+        app,
+        id: r.id,
+        store,
+        category: cat,
+        items: (r.items || []).map((name) => ({ name, qty: 1 })),
+        gross: parseAmount(r.total),
+        refund: parseAmount(r.refund),
+        status: normalizeStatus(r.status),
+        payment: normalizePayment(r.payment),
+        at: Number.isFinite(r.at) ? r.at : Date.now(),
+      });
+    },
+  };
+}

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy policy · Monetra</title>
+  <link rel="icon" href="../icons/icon32.png" />
+  <script>
+    try {
+      const t = localStorage.getItem('monetra-site-theme');
+      document.documentElement.dataset.theme = t === 'light' || t === 'dark' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="../src/shared/ui.css" />
+  <link rel="stylesheet" href="../src/app/app.css" />
+  <link rel="stylesheet" href="site.css" />
+  <style>
+    .policy { max-width: 760px; margin: 0 auto; padding: 56px 8px 72px; }
+    .policy h1 { font: 800 clamp(36px, 5vw, 56px)/1 var(--display); letter-spacing: -0.04em; margin: 16px 0 10px; }
+    .policy h2 { font: 700 22px/1.25 var(--display); letter-spacing: -0.02em; margin: 34px 0 10px; }
+    .policy p, .policy li { color: var(--dim); }
+    .policy ul { padding-left: 20px; display: grid; gap: 6px; }
+    .policy b { color: var(--text); }
+  </style>
+</head>
+<body>
+  <header class="bar site-bar">
+    <a class="brand" href="index.html" aria-label="Monetra home">
+      <img src="../icons/icon128.png" alt="" width="34" height="34" />
+      <span class="name">Monetra<small>Your Money. Your Mantra.</small></span>
+    </a>
+    <div class="bar-end" style="margin-left:auto"><a class="btn" href="index.html">Back to Monetra</a></div>
+  </header>
+
+  <main class="policy">
+    <p class="kicker">Privacy policy</p>
+    <h1>Your data stays yours.</h1>
+    <p>Last updated 10 December 2026. This policy covers the Monetra Chrome extension and this website.</p>
+
+    <h2>What Monetra reads</h2>
+    <p>Only after you press Connect on an app, and only through the session you are already signed in with, Monetra reads your order history from that app: order date and time, items and quantities, amounts, payment method, order status, refunds and cancellations.</p>
+
+    <h2>What Monetra never reads</h2>
+    <ul>
+      <li>Passwords, OTPs or any sign-in details.</li>
+      <li>Card numbers, UPI IDs, bank details or wallet balances.</li>
+      <li>Any website you have not connected, or your browsing history.</li>
+    </ul>
+    <p>Monetra never places, changes or cancels an order.</p>
+
+    <h2>Where your data lives</h2>
+    <p>Everything Monetra reads is stored in your browser's extension storage on your device. There is no Monetra account and no Monetra server that receives your orders. We do not use analytics, advertising or tracking, and we do not sell or share any data.</p>
+
+    <h2>The website</h2>
+    <p>When the extension is installed, a small script it adds to the Monetra website lets the page ask the extension, inside your browser, for your orders so the page can draw them. The page does not send them anywhere. Switch this off at any time in Monetra → Settings → "Show my spending on the Monetra website".</p>
+
+    <h2>Permissions</h2>
+    <ul>
+      <li><b>storage, unlimitedStorage</b>: to keep your orders on this device.</li>
+      <li><b>scripting</b>: to read the order history page of an app you connected.</li>
+      <li><b>Site access, one app at a time</b>: requested only when you press Connect, and removed when you disconnect.</li>
+    </ul>
+
+    <h2>Your controls</h2>
+    <ul>
+      <li><b>Export</b> every order as CSV or JSON from Settings.</li>
+      <li><b>Disconnect</b> an app to remove its access and delete its orders.</li>
+      <li><b>Delete everything</b> with Settings → "Disconnect all and delete", or by uninstalling.</li>
+    </ul>
+
+    <h2>Independence</h2>
+    <p>Monetra is not affiliated with, endorsed by or connected to any of the apps it reads.</p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,77 @@
+// The toolbar popup: this month so far, a 30-day strip, and each line's state.
+
+import * as store from '../shared/store.js';
+import { APPS, appById } from '../shared/apps.js';
+import { summary, byDay } from '../shared/analytics.js';
+import { inr, num, ago, dayKey, plural, MONTHS_LONG, MONTHS } from '../shared/format.js';
+import { installTooltips, appTile, toast } from '../app/ui.js';
+
+const main = document.getElementById('main');
+document.getElementById('version').textContent = store.IS_PREVIEW ? 'preview' : `v${chrome.runtime.getManifest().version}`;
+installTooltips(document.getElementById('tip'));
+
+async function render() {
+  const { orders, connections, settings } = await store.load();
+  document.documentElement.dataset.theme = settings.theme === 'light' || settings.theme === 'dark' ? settings.theme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  const all = Object.values(orders);
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  const lastStart = new Date(now.getFullYear(), now.getMonth() - 1, 1).getTime();
+  // compare like with like: last month up to the same day
+  const lastCut = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate() + 1).getTime();
+  const thisM = summary(all.filter((o) => o.at >= monthStart));
+  const lastM = summary(all.filter((o) => o.at >= lastStart && o.at < Math.min(lastCut, monthStart)));
+  const delta = lastM.spent ? (thisM.spent - lastM.spent) / lastM.spent : null;
+
+  const days = byDay(all.filter((o) => o.at >= Date.now() - 30 * 86400000));
+  const strip = [];
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    strip.push({ d, v: days.get(dayKey(d))?.net || 0 });
+  }
+  const max = Math.max(1, ...strip.map((s) => s.v));
+
+  const lines = [...APPS.filter((a) => connections[a.id]?.connected), ...(connections.sample?.connected ? [appById('sample')] : [])];
+  const connectedReal = APPS.filter((a) => connections[a.id]?.connected).length;
+  document.getElementById('sync').disabled = !connectedReal;
+
+  main.innerHTML = all.length ? `
+    <section class="month">
+      <span class="micro">${MONTHS_LONG[now.getMonth()]} so far</span>
+      <div class="total"><span class="cur">₹</span>${inr(thisM.spent).slice(1)}</div>
+      <div class="meta">${plural(thisM.orders, 'order')}${delta != null ? ` · <span class="delta ${delta > 0 ? 'up' : 'down'}">${delta > 0 ? '↑' : '↓'} ${Math.abs(Math.round(delta * 100))}%</span> vs ${MONTHS[(now.getMonth() + 11) % 12]} to date` : ''}</div>
+      <div class="spark">${strip.map((s, i) => `<i class="${i === 29 ? 'today' : ''}" style="height:${(s.v / max) * 100}%" data-tip="${inr(s.v)}" data-sub="${s.d.getDate()} ${MONTHS[s.d.getMonth()]}"></i>`).join('')}</div>
+    </section>
+    <section>
+      <p class="micro" style="margin:0 4px 6px">Apps · ${connectedReal} of ${APPS.length} connected</p>
+      <div class="lines-card"><ul class="lines">${lines.map((a) => {
+        const c = connections[a.id];
+        const state = c.syncing ? '<span class="chip hl busy">Syncing</span>' : c.error ? '<span class="chip err">Check</span>' : `<span class="faint">${ago(c.lastSync)}</span>`;
+        return `<li>${appTile(a.id, 'sm')}<b class="grow">${a.name}</b><span class="faint">${num(c.count || 0)}</span>${state}</li>`;
+      }).join('') || '<li class="faint">No apps connected yet.</li>'}</ul></div>
+    </section>
+    <p class="privacy-note">Everything here lives only in this browser.</p>` : `
+    <div class="empty">
+      <b>Track Smart. Spend Wise.</b>
+      <p>Connect Swiggy, Zomato or Amazon and see where your money goes. Read-only, and it never leaves this browser.</p>
+      <button class="btn primary" id="connect">Connect an app</button>
+    </div>`;
+
+  main.querySelector('#connect')?.addEventListener('click', () => openPocket('#/connections'));
+}
+
+async function openPocket(hash = '#/overview') {
+  if (store.IS_PREVIEW) return open(`../app/app.html${hash}`, '_blank');
+  await store.send({ type: 'openPocket', hash });
+  window.close();
+}
+
+document.getElementById('open').addEventListener('click', () => openPocket());
+document.getElementById('sync').addEventListener('click', async () => {
+  toast('Syncing…');
+  await store.send({ type: 'syncAll' });
+  toast('Done.');
+});
+
+store.subscribe(render);
+render();

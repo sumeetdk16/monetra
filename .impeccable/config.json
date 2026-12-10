@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "test/core.test.js"
+        ],
+        "createdAt": "2026-12-10T11:12:00.152Z",
+        "reason": "Claude: the <img> is a string fixture in a unit test of the HTML escaper, never rendered"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "src/app/app.html"
+        ],
+        "createdAt": "2026-12-10T11:18:36.278Z",
+        "reason": "User asked to reuse the Slipstream theme; this 46px hairline grid is Slipstream's body ground copied from its web/index.html"
+      }
+    ]
+  }
+}

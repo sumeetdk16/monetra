@@ -1,0 +1,12 @@
+{
+  "name": "monetra",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Monetra: expense intelligence. A Chrome extension that brings your spending across Swiggy, Zomato, Amazon and more into one dashboard. Everything stays in your browser.",
+  "scripts": {
+    "test": "node --test test/",
+    "icons": "python3 scripts/make_icons.py",
+    "preview": "python3 -m http.server 8765"
+  }
+}

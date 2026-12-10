@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Monetra · Your Money. Your Mantra.</title>
+  <link rel="icon" href="../../icons/icon32.png" />
+  <link rel="stylesheet" href="../shared/ui.css" />
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <div class="shell" id="shell">
+    <header class="bar">
+      <a class="brand" href="#/overview" aria-label="Monetra home">
+        <img src="../../icons/icon128.png" alt="" width="34" height="34" />
+        <span class="name">Monetra<small>Your Money. Your Mantra.</small></span>
+      </a>
+      <nav class="nav" id="nav" aria-label="Pages"></nav>
+      <div class="bar-end">
+        <button class="round" id="theme-toggle" type="button"></button>
+      </div>
+    </header>
+    <main class="main" id="view" tabindex="-1"></main>
+    <p class="foot-note" id="side-note"></p>
+  </div>
+  <div class="tip" id="tip" role="tooltip"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

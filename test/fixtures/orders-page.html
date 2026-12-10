@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- A made-up "My orders" page in the shape quick-commerce and shopping
+     sites draw: repeated cards, a struck-out MRP, a refund, a cancellation,
+     and a "Load more" button. Used by test/page-reader.html. -->
+<html><body>
+<header><a href="/account">Account</a> <span>Hi there</span></header>
+<main><h1>My Orders</h1>
+<div class="list_x9">
+  <div class="card_a1"><a href="/order_details?order_id=OD3311223344">
+    <p>Order ID: OD3311223344</p><p>Placed on 12 Mar 2026, 7:42 pm</p>
+    <p>Amul Taaza Milk 1L</p><p>Brown Bread</p>
+    <p><s>₹180</s> <span>₹</span><span>142</span></p><p>Delivered</p><p>Paid via UPI</p></a></div>
+  <div class="card_a2"><a href="/order_details?order_id=OD3311220000">
+    <p>Order ID: OD3311220000</p><p>Placed on 02 Mar 2026, 9:10 am</p>
+    <p>Bluetooth Speaker</p><p>Total ₹1,999</p><p>Cancelled</p><p>Refund of ₹1,999 credited</p></a></div>
+  <div class="card_a3"><a href="/order_details?order_id=OD3311110000">
+    <p>Order ID: OD3311110000</p><p>Ordered on Feb 20, 2026</p>
+    <p>Cotton T-shirt (Pack of 2)</p><p>Grand Total: ₹ 799.00</p><p>Delivered</p><p>Cash on Delivery</p></a></div>
+</div>
+<button id="more">Load more</button>
+</main>
+<script>
+document.getElementById('more').onclick = () => {
+  const d = document.createElement('div'); d.className = 'card_a4';
+  d.innerHTML = '<a href="/order_details?order_id=OD3300000001"><p>Order ID: OD3300000001</p><p>Placed on 15 Jan 2026</p><p>Onions 1kg</p><p>₹56</p><p>Delivered</p><p>Card</p></a>';
+  document.querySelector('.list_x9').append(d);
+  document.getElementById('more').remove();
+};
+</script>
+</body></html>
