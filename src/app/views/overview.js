@@ -24,7 +24,7 @@ export function renderOverview(root, { state, ui, rerender }) {
   const head = `
     <header class="overview-head">
       <p class="eyebrow">Money Overview · ${esc(periodLabel)}${hasSample ? ' · <span class="sample-flag">includes sample data</span>' : ''}</p>
-      <h1 class="big" aria-label="${inr(sum.spent)} spent"><span class="cur">₹</span>${inr(sum.spent).slice(1)}</h1>
+      <h1 class="big" aria-label="${inr(sum.spent)} spent"><span class="cur">₹</span><span id="big-num">${inr(sum.spent).slice(1)}</span></h1>
       <p class="sub">${plural(sum.orders, 'order')} across ${plural(sum.apps, 'app')}
         ${sum.refunded ? ` · <span class="chip hl plain">${inr(sum.refunded)} refunded</span>` : ''}
         ${sum.voided ? ` · ${num(sum.voided)} cancelled or fully refunded` : ''}</p>
@@ -50,6 +50,12 @@ export function renderOverview(root, { state, ui, rerender }) {
 
   root.innerHTML = `<div class="page">${head}${body}</div>`;
   wireHead(root, s, rerender);
+
+  // Count up to the total when it is new to you (first view, or a new period);
+  // a sync landing or a filter change redraws without the show.
+  const key = `${s.period}:${Math.round(sum.spent)}`;
+  if (s.counted !== key && !matchMedia('(prefers-reduced-motion: reduce)').matches) countUp(root.querySelector('#big-num'), sum.spent);
+  s.counted = key;
 
   const map = root.querySelector('#map');
   if (map) {
@@ -208,4 +214,15 @@ function dashboard(all, list, sum, range, s) {
         <ol class="favs">${items.map((it) => `<li><span class="grow">${esc(it.name)}</span><span class="favbar"><i style="width:${(it.orders / maxItem) * 100}%"></i></span><b>${it.orders}×</b></li>`).join('') || '<li class="faint">No items yet.</li>'}</ol>
       </section>
     </div>`;
+}
+
+function countUp(el, to, dur = 1100) {
+  if (!el || !to) return;
+  const t0 = performance.now();
+  const step = (t) => {
+    const k = Math.min(1, Math.max(0, (t - t0) / dur));
+    el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString('en-IN');
+    if (k < 1 && el.isConnected) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }

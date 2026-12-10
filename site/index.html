@@ -24,173 +24,204 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  <header class="bar site-bar">
-    <a class="brand" href="#top" aria-label="Monetra home">
-      <img src="../icons/icon128.png" alt="" width="34" height="34" />
-      <span class="name">Monetra<small>Your Money. Your Mantra.</small></span>
-    </a>
-    <nav class="nav" aria-label="Main">
-      <a class="nav-item" href="#yours">Your spending</a>
-      <a class="nav-item" href="#features">Features</a>
-      <a class="nav-item" href="#how">How it works</a>
-      <a class="nav-item" href="#privacy">Privacy</a>
-      <a class="nav-item" href="#faq">Questions</a>
-    </nav>
-    <div class="bar-end">
+  <!-- ----------------------------------------------------------- pill bar -->
+  <header class="pillbar">
+    <div class="pill">
+      <a class="brand" href="#top" aria-label="Monetra home">
+        <img src="../icons/icon128.png" alt="" width="34" height="34" />
+        <span class="name">Monetra</span>
+      </a>
+      <nav class="pill-nav" aria-label="Main">
+        <a href="#yours">Your spending</a>
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#faq">Questions</a>
+      </nav>
+      <button class="menu-b" id="menu-b" type="button" aria-expanded="false" aria-controls="sheet">Menu<span class="burger" aria-hidden="true"></span></button>
       <button class="round" id="theme" type="button" aria-label="Light or dark"></button>
-      <a class="btn primary" href="#get" data-cta>Get Monetra</a>
+      <a class="btn primary pill-cta" href="#get" data-cta>Get Monetra</a>
     </div>
+    <nav class="sheet" id="sheet" aria-label="Menu" hidden>
+      <a href="#yours">Your spending</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="#faq">Questions</a>
+      <a class="btn primary" href="#get" data-cta>Get Monetra</a>
+    </nav>
   </header>
 
   <main id="main">
-    <!-- ------------------------------------------------------------ hero -->
+    <!-- --------------------------------------------------------------- hero -->
     <section class="hero" id="top">
+      <div class="blobs" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
       <div class="hero-copy">
         <p class="eyebrow"><span class="dot"></span>Expense Intelligence · Free for Chrome</p>
-        <h1>Your Money.<br /><span class="mint">Your Mantra.</span></h1>
-        <p class="hero-lede">Stop switching between apps to understand your spending. Monetra brings your orders from shopping, food delivery and quick-commerce apps into one calm dashboard: what you spent, where it went, what came back.</p>
+        <h1 class="display">Your Money.<br /><span class="mint">Your Mantra.</span></h1>
+        <p class="hero-lede">Stop switching between apps to understand your spending. Monetra brings your orders from food delivery, quick commerce and shopping apps into one calm dashboard: what you spent, where it went, what came back.</p>
         <div class="row hero-cta">
           <a class="btn primary lg" href="#get" data-cta>Add Monetra to Chrome</a>
-          <a class="btn lg" href="#yours">See it with sample data</a>
+          <a class="btn lg" href="#yours">See it in action</a>
         </div>
-        <ul class="trust">
+        <ul class="ticks">
           <li>Read-only</li><li>No passwords or OTPs</li><li>Nothing leaves your browser</li>
         </ul>
       </div>
-      <figure class="hero-card card" id="hero-card" aria-live="polite">
-        <!-- drawn by site.js -->
-      </figure>
+
+      <div class="scene" aria-live="polite">
+        <div class="tilt" id="tilt">
+          <figure class="win">
+            <div class="win-bar"><i></i><i></i><i></i><span>Monetra · Money Overview</span></div>
+            <div class="win-main">
+              <aside class="win-rail" id="win-rail" aria-hidden="true"></aside>
+              <div class="win-content" id="win-content"></div>
+            </div>
+            <span class="glare" aria-hidden="true"></span>
+          </figure>
+          <span class="float f1" id="float-1"></span>
+          <span class="float f2" id="float-2"></span>
+        </div>
+      </div>
     </section>
 
-    <!-- ------------------------------------------------------- app strip -->
-    <section class="strip" aria-label="Works with">
+    <!-- ------------------------------------------------------------ ticker -->
+    <section class="works" aria-label="Works with">
       <p class="micro">Works with the apps you already order from</p>
-      <div class="marquee"><ul id="apps"></ul></div>
+      <div class="ticker"><ul class="track" id="apps"></ul></div>
     </section>
 
-    <!-- ------------------------------------------------- your spending -->
-    <section class="sect" id="yours">
+    <!-- -------------------------------------------------------------- band -->
+    <section class="band">
+      <h2 class="display" id="band-text">Food, groceries, shopping. <span class="mint">One number</span> that finally adds up.</h2>
+    </section>
+
+    <!-- ------------------------------------------------------ show rows -->
+    <section class="sec" id="features">
+      <header class="sect-head">
+        <p class="kicker">What you get</p>
+        <h2 class="display">Track Smart. Spend Wise.</h2>
+      </header>
+
+      <div class="show">
+        <div class="copy">
+          <span class="feat-ic" data-icon="calendar"></span>
+          <h3>SpendMap: your whole year, in mint.</h3>
+          <p>Every day you spent lights up on one calendar. Busy weeks, quiet months, your longest streak and the day you went big, all at a glance.</p>
+        </div>
+        <div class="vis card"><div class="heat" id="vis-heat"></div></div>
+      </div>
+
+      <div class="show rev">
+        <div class="copy">
+          <span class="feat-ic" data-icon="orders"></span>
+          <h3>Transactions: every order, one pile.</h3>
+          <p>Orders from every app you connect, in one list. Search by item, store or order id, filter by app or payment, and export it all as CSV or JSON. Tap the pile.</p>
+        </div>
+        <div class="vis vis-pile">
+          <button class="pile" id="pile" type="button" aria-pressed="false" aria-label="Fan out recent orders"></button>
+        </div>
+      </div>
+
+      <div class="show">
+        <div class="copy">
+          <span class="feat-ic" data-icon="clock"></span>
+          <h3>Where It Goes, and SpendFlow.</h3>
+          <p>See which kind of spending takes the biggest share, how this month compares with your average, and a plain sentence about your habits, like when you usually order.</p>
+        </div>
+        <div class="vis card vis-ring" id="vis-ring"></div>
+      </div>
+
+      <ul class="also">
+        <li class="card"><span class="n" data-icon="refund"></span><b>Refund Radar</b><span>Cancellations and returns come off your total, and you can see what came back.</span></li>
+        <li class="card"><span class="n" data-icon="chart"></span><b>Money Recap</b><span>Month by month, with your peak month called out.</span></li>
+        <li class="card"><span class="n" data-icon="connections"></span><b>A page per app</b><span>Each app's timeline, favourites and every order.</span></li>
+      </ul>
+    </section>
+
+    <!-- -------------------------------------------------- your spending -->
+    <section class="sec" id="yours">
       <header class="sect-head">
         <p class="kicker">Your spending</p>
-        <h2 id="yours-title">Every order, one clear picture.</h2>
+        <h2 class="display" id="yours-title">Every order, one clear picture.</h2>
         <p class="sect-lede" id="yours-lede">This is sample data. Install Monetra and connect an app, and your own spending appears right here, drawn from the extension in this browser. Nothing is uploaded.</p>
       </header>
       <div id="yours-body"></div>
     </section>
 
-    <!-- ------------------------------------------------------- features -->
-    <section class="sect" id="features">
-      <header class="sect-head">
-        <p class="kicker">What you get</p>
-        <h2>Track Smart. Spend Wise.</h2>
-      </header>
-      <div class="feat-grid">
-        <article class="card feat wide">
-          <span class="feat-ic" data-icon="calendar"></span>
-          <h3>SpendMap</h3>
-          <p>A whole year on one calendar. Every day you spent lights up in mint, so busy weeks, quiet months and the day you went big are obvious at a glance.</p>
-          <div class="feat-art" id="art-heat"></div>
-        </article>
-        <article class="card feat">
-          <span class="feat-ic" data-icon="orders"></span>
-          <h3>Transactions</h3>
-          <p>Every order from every app in one list. Search by item, store or order id, filter by app, status or payment, and export CSV or JSON whenever you like.</p>
-        </article>
-        <article class="card feat">
-          <span class="feat-ic" data-icon="refund"></span>
-          <h3>Refund Radar</h3>
-          <p>Cancellations and returns come off your total automatically, and you can see exactly how much came back and from where.</p>
-        </article>
-        <article class="card feat">
-          <span class="feat-ic" data-icon="trend"></span>
-          <h3>SpendFlow</h3>
-          <p>Your monthly trend with the latest month marked, plus a plain sentence about your habits, like when you usually order.</p>
-        </article>
-        <article class="card feat">
-          <span class="feat-ic" data-icon="clock"></span>
-          <h3>Where It Goes</h3>
-          <p>Food, groceries, shopping and fashion, split by share, with the stores that take the most of each.</p>
-        </article>
-        <article class="card feat">
-          <span class="feat-ic" data-icon="chart"></span>
-          <h3>Money Recap</h3>
-          <p>Month by month, with your peak month called out, and a page per app with its own timeline and favourites.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- ---------------------------------------------------- how it works -->
-    <section class="sect" id="how">
+    <!-- ----------------------------------------------------- how it works -->
+    <section class="sec" id="how">
       <header class="sect-head">
         <p class="kicker">How it works</p>
-        <h2>Set up in under a minute.</h2>
+        <h2 class="display">Set up in under a minute.</h2>
       </header>
       <ol class="steps">
-        <li class="card"><b>1</b><h3>Add Monetra</h3><p>Install the extension from the Chrome Web Store. It can read nothing yet.</p></li>
+        <li class="card"><b>1</b><h3>Add Monetra</h3><p>Install the extension. Out of the box it can read nothing.</p></li>
         <li class="card"><b>2</b><h3>Connect an app</h3><p>Press Connect on the apps you use. Chrome asks once, for that one site, and Monetra only reads your order history.</p></li>
-        <li class="card"><b>3</b><h3>Watch it add up</h3><p>Your orders land in seconds. After that Monetra quietly refreshes when you visit a connected app.</p></li>
+        <li class="card"><b>3</b><h3>Watch it add up</h3><p>Your orders land in seconds. After that Monetra quietly refreshes whenever you visit a connected app.</p></li>
       </ol>
     </section>
 
-    <!-- --------------------------------------------------------- privacy -->
-    <section class="sect" id="privacy">
-      <header class="sect-head">
+    <!-- ---------------------------------------------------------- privacy -->
+    <section class="sec privacy-sec" id="privacy">
+      <div class="head">
         <p class="kicker">Privacy</p>
-        <h2>Your money is your business.</h2>
+        <h2 class="display">Your money is your business.</h2>
         <p class="sect-lede">Monetra reads orders from apps you are already signed in to and keeps them in this browser. No account, no sign-up, and no Monetra server that ever sees them.</p>
-      </header>
-      <div class="privacy">
-        <div><h3 data-icon="shield">Only what a receipt shows</h3><p>When, what, how much, how you paid, and whether it was refunded or cancelled. Only from apps you connect, only through your own session.</p></div>
-        <div><h3 data-icon="close">Never your keys</h3><p>No passwords, OTPs, card numbers, UPI IDs or bank details. No other sites and no browsing history. It cannot buy, change or cancel anything.</p></div>
-        <div><h3 data-icon="pocket">Kept on this device</h3><p>Orders live in the extension's storage on this device. This website draws them by asking the extension in the same browser; nothing is sent to us.</p></div>
+        <p class="fine"><a href="privacy.html">Read the privacy policy</a></p>
       </div>
-      <ul class="rights card">
-        <li><b>Your choice, app by app.</b> Nothing is read until you connect it.</li>
-        <li><b>Take it with you.</b> Export every order as CSV or JSON.</li>
-        <li><b>Erase in one click.</b> Disconnect an app, or delete everything.</li>
-        <li><b>Turn the website off.</b> One switch in Settings stops this page from seeing your data.</li>
-      </ul>
-      <p class="fine"><a href="privacy.html">Read the privacy policy</a></p>
+      <div class="stack">
+        <section class="sb b1"><span class="sb-ic" data-icon="shield"></span><h3>Only what a receipt shows</h3><p>When, what, how much, how you paid, and whether it was refunded or cancelled. Only from apps you connect, and only through your own session.</p></section>
+        <section class="sb b2"><span class="sb-ic" data-icon="close"></span><h3>Never your keys</h3><p>No passwords, OTPs, card numbers, UPI IDs or bank details. No other sites and no browsing history. It cannot buy, change or cancel anything.</p></section>
+        <section class="sb b3"><span class="sb-ic" data-icon="pocket"></span><h3>Kept on this device</h3><p>Orders live in the extension's storage on this device. This website draws them by asking the extension in the same browser; nothing is sent to us.</p></section>
+        <ul class="rights card">
+          <li><b>Your choice, app by app.</b> Nothing is read until you connect it.</li>
+          <li><b>Take it with you.</b> Export every order as CSV or JSON.</li>
+          <li><b>Erase in one click.</b> Disconnect an app, or delete everything.</li>
+          <li><b>Turn the website off.</b> One switch in Settings stops this page from seeing your data.</li>
+        </ul>
+      </div>
     </section>
 
-    <!-- ------------------------------------------------------------- faq -->
-    <section class="sect" id="faq">
+    <!-- -------------------------------------------------------------- faq -->
+    <section class="sec faq" id="faq">
       <header class="sect-head">
         <p class="kicker">Questions</p>
-        <h2>Straight answers.</h2>
+        <h2 class="display">Straight answers.</h2>
       </header>
-      <div class="faq">
-        <details><summary>Is Monetra safe to use?</summary><p>It only reads order history, only from apps you connect, and only while you are signed in to them yourself. Everything it reads stays in your browser's storage on your device.</p></details>
-        <details><summary>Can it see my password, OTP or card?</summary><p>No. You sign in on each app's own website. Monetra never sees, stores or types passwords, OTPs, card numbers or UPI details.</p></details>
-        <details><summary>Can it place or cancel orders?</summary><p>No. It reads the same order history you can open yourself, and nothing else.</p></details>
-        <details><summary>How does this website show my spending?</summary><p>When the extension is installed, a small script it adds to this site answers the page's request with your orders, inside your browser. The page draws them locally. You can switch this off in Monetra's Settings.</p></details>
-        <details><summary>Which apps does it support?</summary><p>Swiggy (Food and Instamart), Zomato and Amazon, plus Flipkart (including Minutes), Blinkit, Zepto, JioMart and Myntra in beta. Missing one? Ask from the Feedback page in the extension.</p></details>
-        <details><summary>How do I delete my data?</summary><p>Settings → "Disconnect all and delete". Uninstalling the extension removes everything too.</p></details>
-        <details><summary>Does it cost anything?</summary><p>No. Monetra is free.</p></details>
-        <details><summary>Is Monetra part of these apps?</summary><p>No. Monetra is independent and not affiliated with, or endorsed by, any app it reads.</p></details>
+      <div class="acc">
+        <details><summary>Is Monetra safe to use?</summary><div class="ap"><p>It only reads order history, only from apps you connect, and only while you are signed in to them yourself. Everything it reads stays in your browser's storage on your device.</p></div></details>
+        <details><summary>Can it see my password, OTP or card?</summary><div class="ap"><p>No. You sign in on each app's own website. Monetra never sees, stores or types passwords, OTPs, card numbers or UPI details.</p></div></details>
+        <details><summary>Can it place or cancel orders?</summary><div class="ap"><p>No. It reads the same order history you can open yourself, and nothing else.</p></div></details>
+        <details><summary>How does this website show my spending?</summary><div class="ap"><p>When the extension is installed, a small script it adds to this site answers the page's request with your orders, inside your browser. The page draws them locally. You can switch this off in Monetra's Settings.</p></div></details>
+        <details><summary>Which apps does it support?</summary><div class="ap"><p>Swiggy (Food and Instamart), Zomato and Amazon, plus Flipkart (including Minutes), Blinkit, Zepto, JioMart and Myntra in beta. Missing one? Ask from the Feedback page in the extension.</p></div></details>
+        <details><summary>How do I delete my data?</summary><div class="ap"><p>Settings → "Disconnect all and delete". Uninstalling the extension removes everything too.</p></div></details>
+        <details><summary>Does it cost anything?</summary><div class="ap"><p>No. Monetra is free.</p></div></details>
+        <details><summary>Is Monetra part of these apps?</summary><div class="ap"><p>No. Monetra is independent and not affiliated with, or endorsed by, any app it reads.</p></div></details>
       </div>
     </section>
 
-    <!-- ------------------------------------------------------------- cta -->
-    <section class="cta" id="get">
-      <img src="../icons/icon128.png" alt="" width="64" height="64" />
-      <h2>Your Money. Your Mantra.</h2>
-      <p>Free for Chrome. Read-only. Stays in your browser.</p>
+    <!-- ------------------------------------------------------------ close -->
+    <section class="close" id="get">
+      <div class="blobs" aria-hidden="true"><i class="blob b1"></i><i class="blob b3"></i></div>
+      <p class="spot display">Track smart.<br /><span class="mint">Spend wise.</span></p>
+      <p class="pair">Free for Chrome · Read-only · Stays in your browser</p>
       <div class="row"><a class="btn primary lg" id="store-link" href="#get">Add to Chrome</a></div>
       <p class="fine" id="store-note">Coming soon to the Chrome Web Store. Until then, load it unpacked from the project folder.</p>
     </section>
   </main>
 
   <footer class="site-foot">
-    <div class="foot-brand">
-      <img src="../icons/icon32.png" alt="" width="28" height="28" />
-      <b>MONETRA</b>
-      <span>Expense Intelligence · Track Smart. Spend Wise.</span>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#top"><img src="../icons/icon128.png" alt="" width="34" height="34" /><span class="name">Monetra</span></a>
+        <p>Your Money. Your Mantra. Expense intelligence that lives in your own browser.</p>
+        <ul class="trust"><li>Private by design</li><li>No tracking</li><li>Delete any time</li></ul>
+      </div>
+      <nav><h2>Product</h2><a href="#features">Features</a><a href="#yours">Your spending</a><a href="#how">How it works</a></nav>
+      <nav><h2>Help</h2><a href="#faq">Questions</a><a href="#privacy">Privacy</a><a href="privacy.html#your-controls">Delete your data</a></nav>
+      <nav><h2>Legal</h2><a href="privacy.html">Privacy policy</a><a href="privacy.html#permissions">Permissions</a></nav>
     </div>
-    <nav>
-      <a href="#features">Features</a><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="#faq">Questions</a><a href="privacy.html">Privacy policy</a>
-    </nav>
-    <p class="fine">Monetra is independent and not affiliated with Swiggy, Zomato, Amazon, Flipkart, Blinkit, Zepto, JioMart or Myntra. App names are used only to say which apps Monetra can read. © 2026 Monetra.</p>
+    <div class="footer-base">
+      <p>Monetra is independent and not affiliated with Swiggy, Zomato, Amazon, Flipkart, Blinkit, Zepto, JioMart or Myntra. App names are used only to say which apps Monetra can read.</p>
+      <p>© 2026 Monetra</p>
+    </div>
   </footer>
 
   <div class="tip" id="tip" role="tooltip"></div>

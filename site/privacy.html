@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="../src/app/app.css" />
   <link rel="stylesheet" href="site.css" />
   <style>
-    .policy { max-width: 760px; margin: 0 auto; padding: 56px 8px 72px; }
+    .policy { max-width: 760px; margin: 0 auto; padding: 130px 24px 72px; }
     .policy h1 { font: 800 clamp(36px, 5vw, 56px)/1 var(--display); letter-spacing: -0.04em; margin: 16px 0 10px; }
     .policy h2 { font: 700 22px/1.25 var(--display); letter-spacing: -0.02em; margin: 34px 0 10px; }
     .policy p, .policy li { color: var(--dim); }
@@ -24,12 +24,14 @@
   </style>
 </head>
 <body>
-  <header class="bar site-bar">
-    <a class="brand" href="index.html" aria-label="Monetra home">
-      <img src="../icons/icon128.png" alt="" width="34" height="34" />
-      <span class="name">Monetra<small>Your Money. Your Mantra.</small></span>
-    </a>
-    <div class="bar-end" style="margin-left:auto"><a class="btn" href="index.html">Back to Monetra</a></div>
+  <header class="pillbar">
+    <div class="pill">
+      <a class="brand" href="index.html" aria-label="Monetra home">
+        <img src="../icons/icon128.png" alt="" width="34" height="34" />
+        <span class="name">Monetra</span>
+      </a>
+      <a class="btn" href="index.html">Back to Monetra</a>
+    </div>
   </header>
 
   <main class="policy">
@@ -54,14 +56,14 @@
     <h2>The website</h2>
     <p>When the extension is installed, a small script it adds to the Monetra website lets the page ask the extension, inside your browser, for your orders so the page can draw them. The page does not send them anywhere. Switch this off at any time in Monetra → Settings → "Show my spending on the Monetra website".</p>
 
-    <h2>Permissions</h2>
+    <h2 id="permissions">Permissions</h2>
     <ul>
       <li><b>storage, unlimitedStorage</b>: to keep your orders on this device.</li>
       <li><b>scripting</b>: to read the order history page of an app you connected.</li>
       <li><b>Site access, one app at a time</b>: requested only when you press Connect, and removed when you disconnect.</li>
     </ul>
 
-    <h2>Your controls</h2>
+    <h2 id="your-controls">Your controls</h2>
     <ul>
       <li><b>Export</b> every order as CSV or JSON from Settings.</li>
       <li><b>Disconnect</b> an app to remove its access and delete its orders.</li>
