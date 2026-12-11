@@ -647,8 +647,18 @@ function techText(container, opts) {
       const progress = introOn ? clamp01((introClock - INTRO_DELAY) / Math.max(0.3, s.introDuration)) : 1;
       introducing = introOn && progress < 1;
 
-      const sweeping = !introducing && s.sweep && !reducedMotion && !pointer.inside && dragging < 0;
-      if (sweeping) clock += dt * s.speed;
+      const myTurn = !s.group || s.group.current === s.groupIndex;
+      const sweeping = !introducing && s.sweep && !reducedMotion && !pointer.inside && dragging < 0 && myTurn;
+      if (sweeping) {
+        clock += dt * s.speed;
+        // one pass left to right, then hand the box to the next line
+        if (s.group && clock * 0.45 >= Math.PI) {
+          const g = s.group;
+          g.current = (g.current + 1) % g.members.length;
+          g.members[g.current].start();
+          clock = 0;
+        }
+      }
       pulse += dt;
       let targetX = pointer.x;
       let targetY = pointer.y;
@@ -910,6 +920,7 @@ function techText(container, opts) {
     schemeQuery?.addEventListener?.('change', wake);
     if (document.fonts) document.fonts.ready.then(fontsLoaded, fontsLoaded);
 
+    if (settings.group) settings.group.members[settings.groupIndex] = { start: () => { clock = 0; placed = false; wake(); } };
     resize();
   }
   return { settings: settings };
@@ -921,6 +932,7 @@ window.techText = techText;
 (function () {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var lines = Array.prototype.slice.call(document.querySelectorAll('[data-tt]'));
+  var group = { current: 0, members: [] };
   lines.forEach(function (el, i) {
     var cs = getComputedStyle(el);
     var text = el.textContent.trim();
@@ -929,8 +941,9 @@ window.techText = techText;
     el.style.height = Math.round(size * 1.5) + 'px';
     el.classList.add('tt-on');
     techText(el, {
-      text: text, fontSize: size, fontWeight: 500, letterSpacing: -0.03, align: 'left',
-      bounce: 0.2, intro: 'metrics', introDuration: 2, reach: Math.round(size * 1.6)
+      text: text, fontSize: size, fontWeight: 500, letterSpacing: -0.05, align: 'left', lineStyle: 'solid',
+      strokeWidth: 1.5, specks: 15, speed: 1, reach: 200,
+      bounce: 0.2, intro: 'metrics', introDuration: 2, group: group, groupIndex: i
     });
   });
 })();

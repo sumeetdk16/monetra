@@ -149,7 +149,15 @@
 
 /* tech text: the hero headline lines are canvases once techtext.js runs */
 .hero .display .tt { display: block; }
-.tt-on { position: relative; margin-block: -0.2em; touch-action: pan-y; user-select: none; }
+.tt-on { position: relative; margin-block: -0.45em; touch-action: pan-y; user-select: none; }
 .tt-on .tt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .tech-text-canvas { display: block; width: 100%; height: 100%; }
 .hero .display .mint { animation: none; }
+.hero { grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr); gap: 40px; }
+.hero h1 { font-size: clamp(64px, 10vw, 150px); }
+@media (max-width: 1080px) { .hero { grid-template-columns: minmax(0, 1fr); } }
+.tt-on + .tt-on { margin-top: -0.65em; }
+/* smaller hero eyebrow pill */
+html .hero .eyebrow { padding: 6px 13px !important; font-size: 11.5px !important; letter-spacing: 0.07em !important; gap: 8px !important; }
+html .hero .eyebrow .dot { width: 7px !important; height: 7px !important; }
+html .hero .eyebrow { margin-bottom: 46px; }

@@ -378,6 +378,9 @@ draw();
   // off at its edge; it can't reach past the window sideways (no scrollbar)
   let padX = 0, padY = 0;
 
+  const paperPhoto = new Image();
+  const paperReady = new Promise((ok, no) => { paperPhoto.onload = ok; paperPhoto.onerror = no; paperPhoto.src = 'paper.jpg'; });
+
   // paint the plain sheet, then everything the section says, at k x CSS pixels
   function sheetImage(w, h, k) {
     const c = document.createElement('canvas');
@@ -385,18 +388,13 @@ draw();
     const x = c.getContext('2d');
     x.save();
     x.beginPath(); x.roundRect(0, 0, c.width, c.height, c.width * 0.03); x.clip();
-    x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
-    const grain = x.getImageData(0, 0, c.width, c.height), d = grain.data;
-    for (let i = 0; i < d.length; i += 4) {
-      const n = (Math.random() - 0.5) * 9;
-      d[i] += n; d[i + 1] += n; d[i + 2] += n;
-    }
-    x.putImageData(grain, 0, 0);
-    x.strokeStyle = 'rgba(110, 110, 110, 0.05)';
-    for (let i = 0; i < 160; i++) {
-      const px = Math.random() * c.width, py = Math.random() * c.height, a = Math.random() * 6.28, l = (8 + Math.random() * 22) * k;
-      x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke();
-    }
+    // crumpled-paper photo, turned on its side so the landscape sheet crops it less, cover-fitted
+    const pw = paperPhoto.naturalHeight, ph = paperPhoto.naturalWidth;
+    const s = Math.max(c.width / pw, c.height / ph);
+    x.fillStyle = '#f1f1f1'; x.fillRect(0, 0, c.width, c.height);
+    x.translate(c.width / 2, c.height / 2); x.rotate(-Math.PI / 2); x.scale(s, s);
+    x.drawImage(paperPhoto, -paperPhoto.naturalWidth / 2, -paperPhoto.naturalHeight / 2);
+    x.setTransform(1, 0, 0, 1, 0, 0);
     x.restore();
 
     // the section's content, word by word, where the browser laid it out
@@ -447,7 +445,7 @@ draw();
     padY = 280;
     padX = Math.max(0, Math.min(280, Math.floor((document.documentElement.clientWidth - box.width) / 2)));
     stage.style.inset = `-${padY}px -${padX}px`;
-    await document.fonts.ready;
+    await Promise.all([document.fonts.ready, paperReady]);
     mod ||= await import('./crumple.js');
     const w = Math.round(box.width) - INSET * 2, h = Math.round(box.height) - INSET * 2;
     const k = Math.min(2, 2048 / w);
