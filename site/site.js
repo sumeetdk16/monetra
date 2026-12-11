@@ -366,7 +366,7 @@ draw();
     const x = c.getContext('2d');
     x.save();
     x.beginPath(); x.roundRect(0, 0, c.width, c.height, c.width * 0.03); x.clip();
-    x.fillStyle = '#f6f3ec'; x.fillRect(0, 0, c.width, c.height);
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
     const grain = x.getImageData(0, 0, c.width, c.height), d = grain.data;
     for (let i = 0; i < d.length; i += 4) {
       const n = (Math.random() - 0.5) * 9;
