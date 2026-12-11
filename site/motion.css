@@ -1,0 +1,155 @@
+/* ======================================================================
+   Motion layer: hover, entrance and scroll life for the whole page.
+   Loaded last, so it only adds. It uses the individual `translate` / `scale`
+   / `rotate` properties wherever possible, so it never fights the `transform`
+   that the tilt, reveal and notch code already own.
+   Everything is switched off under prefers-reduced-motion (bottom of file).
+   ====================================================================== */
+:root {
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ------------------------------------------------ scroll progress bar */
+.progress {
+  position: fixed; z-index: 70; inset: 0 0 auto 0; height: 3px; pointer-events: none;
+  transform-origin: 0 50%; transform: scaleX(var(--p, 0));
+  background: linear-gradient(90deg, var(--accent), var(--pop, var(--accent)));
+}
+
+/* ------------------------------------------------------- page load-in */
+@keyframes rise { from { opacity: 0; translate: 0 26px; filter: blur(6px); } to { opacity: 1; translate: 0 0; filter: blur(0); } }
+@keyframes pop-in { from { opacity: 0; scale: 0.94; translate: 0 30px; } to { opacity: 1; scale: 1; translate: 0 0; } }
+@keyframes drop { from { opacity: 0; translate: 0 -100%; } to { opacity: 1; translate: 0 0; } }
+
+.hero-copy > * { animation: rise 0.9s var(--out) both; }
+.hero-copy > :nth-child(1) { animation-delay: 0.15s; }
+.hero-copy > :nth-child(2) { animation-delay: 0.28s; }
+.hero-copy > :nth-child(3) { animation-delay: 0.42s; }
+.hero-copy > :nth-child(4) { animation-delay: 0.54s; }
+.scene { animation: pop-in 1.1s var(--out) 0.35s both; }
+.notch { animation: drop 0.8s var(--out) 0.05s both; }
+.ticks li { animation: rise 0.7s var(--out) both; }
+.ticks li:nth-child(1) { animation-delay: 0.9s; } .ticks li:nth-child(2) { animation-delay: 1s; } .ticks li:nth-child(3) { animation-delay: 1.1s; }
+
+/* the "live" dot in the eyebrow breathes */
+.eyebrow .dot { animation: ping 2.4s ease-out infinite; }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 var(--accent-soft), 0 0 0 0 var(--accent); } 70%, 100% { box-shadow: 0 0 0 9px transparent, 0 0 0 0 transparent; } }
+
+/* ------------------------------------------------------ scroll reveal */
+/* a softer, longer entrance than the base one; stagger comes from the JS delay */
+.rv { translate: 0 0; transform: translateY(44px) scale(0.975); filter: blur(5px);
+  transition: opacity 0.9s var(--out), transform 0.9s var(--out), filter 0.9s var(--out), translate 0.4s var(--out), box-shadow 0.4s var(--out), background-color 0.3s, border-color 0.3s; }
+.rv.in { transform: none; filter: none; }
+.sect-head.rv .kicker, .sect-head.rv h2 { transition: letter-spacing 1.2s var(--out); }
+.sect-head.rv:not(.in) .kicker { letter-spacing: 0.3em; }
+
+/* -------------------------------------------------------------- buttons */
+.btn { position: relative; overflow: hidden; isolation: isolate; will-change: transform;
+  transition: transform 0.35s var(--spring), box-shadow 0.3s var(--out), background-color 0.25s, color 0.25s, border-color 0.25s, opacity 0.25s; }
+/* shine sweep */
+.btn::before { content: ""; position: absolute; z-index: -1; inset: 0; translate: -120% 0; skew: -20deg;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%); transition: translate 0.7s var(--out); pointer-events: none; }
+.btn:hover:not(:disabled)::before { translate: 120% 0; }
+.btn.primary:hover:not(:disabled) { translate: 0 -3px; box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.35); }
+.btn:not(.primary):hover:not(:disabled) { translate: 0 -2px; text-decoration-thickness: 4px; }
+.btn:active:not(:disabled) { translate: 0 0; scale: 0.96; transition-duration: 0.1s; }
+.btn .arr, .btn svg { transition: transform 0.3s var(--spring); }
+.btn:hover .arr, .btn:hover svg { transform: translateX(4px); }
+/* the main call to action gently invites a click */
+.hero-cta .btn.primary { animation: nudge 4.5s ease-in-out 3s infinite; }
+.hero-cta .btn.primary:hover { animation-play-state: paused; }
+@keyframes nudge { 0%, 88%, 100% { scale: 1; } 92% { scale: 1.045; } 96% { scale: 0.99; } }
+
+/* click ripple */
+.ripple { position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; width: 20px; height: 20px; margin: -10px 0 0 -10px;
+  background: rgba(255, 255, 255, 0.55); animation: ripple 0.65s var(--out) forwards; }
+@keyframes ripple { to { scale: 22; opacity: 0; } }
+
+/* ---------------------------------------------------------------- navbar */
+.notch-items a { transition: color 0.2s, translate 0.3s var(--spring); }
+.notch-items a:hover { translate: 0 -1px; }
+.notch-items a:active { scale: 0.94; }
+.notchbar .brand img { transition: rotate 0.5s var(--spring), scale 0.3s var(--spring); }
+.notchbar .brand:hover img { rotate: -12deg; scale: 1.12; }
+.notchbar .brand .name { transition: letter-spacing 0.35s var(--out); }
+.notchbar .brand:hover .name { letter-spacing: 0.01em; }
+.notch-btn { transition: background-color 0.2s, color 0.2s, rotate 0.5s var(--spring), scale 0.3s var(--spring); }
+.notch-btn:hover { rotate: 25deg; scale: 1.1; }
+.notch-btn:active { scale: 0.88; }
+.notch-cta { position: relative; overflow: hidden; transition: opacity 0.2s, transform 0.2s, scale 0.3s var(--spring), box-shadow 0.3s; }
+.notch-cta:hover { opacity: 1; scale: 1.06; box-shadow: 0 6px 18px -6px var(--n-fg); }
+.notch-cta::after { content: ""; position: absolute; inset: 0; translate: -130% 0; skew: -20deg;
+  background: linear-gradient(100deg, transparent 30%, rgba(128, 128, 128, 0.45) 50%, transparent 70%); animation: cta-shine 5s ease-in-out 2s infinite; }
+@keyframes cta-shine { 0%, 70% { translate: -130% 0; } 100% { translate: 130% 0; } }
+.nm-list a:not(.notch-cta) { transition: background-color 0.2s, color 0.2s, padding-left 0.3s var(--out); }
+.nm-list a:not(.notch-cta):hover { padding-left: 18px; }
+.notch-m.open .nm-list > * { animation: rise 0.5s var(--out) both; }
+.notch-m.open .nm-list > :nth-child(1) { animation-delay: 0.04s; } .notch-m.open .nm-list > :nth-child(2) { animation-delay: 0.08s; }
+.notch-m.open .nm-list > :nth-child(3) { animation-delay: 0.12s; } .notch-m.open .nm-list > :nth-child(4) { animation-delay: 0.16s; }
+.notch-m.open .nm-list > :nth-child(5) { animation-delay: 0.2s; } .notch-m.open .nm-list > :nth-child(6) { animation-delay: 0.26s; }
+/* the bar tightens a touch once you scroll */
+.notch-c { transition: height 0.35s var(--out), background-color 0.2s, color 0.2s; }
+.notchbar.scrolled .notch-c { height: 44px; }
+
+/* --------------------------------------------------- cards and panels */
+.card, .sb, .float, .slip, .track li, .acc details, .rights, .fl-total, .win, .vis-pile {
+  transition: translate 0.45s var(--out), scale 0.45s var(--out), box-shadow 0.45s var(--out), background-color 0.3s, border-color 0.3s; }
+.rv.card, .rv.sb { transition: opacity 0.9s var(--out), transform 0.9s var(--out), filter 0.9s var(--out), translate 0.45s var(--out), box-shadow 0.45s var(--out), background-color 0.3s; }
+.card:hover, .sb:hover, .rights:hover { translate: 0 -6px; box-shadow: 0 26px 50px -22px rgba(0, 0, 0, 0.28); }
+.steps li.card:hover { translate: 10px 0; box-shadow: none; }
+.slip:hover { translate: 0 -4px; }
+.track li { transition: translate 0.3s var(--spring), box-shadow 0.3s; }
+.track li:hover { translate: 0 -4px; scale: 1.05; }
+.acc details:hover { translate: 4px 0; box-shadow: var(--shadow); }
+.acc details[open] { box-shadow: var(--shadow); }
+.acc summary { transition: color 0.2s; }
+.acc summary:hover { color: var(--accent-ink); }
+.acc summary::after { transition: transform 0.4s var(--spring), background-color 0.2s, color 0.2s; }
+.acc details:hover summary::after { background: var(--accent); color: var(--on-accent); }
+
+/* spotlight that follows the cursor across a card (--mx / --my set by motion.js) */
+.card, .rights { position: relative; }  /* .sb is already sticky, so it is positioned */
+.card::after, .sb::after, .rights::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.4s;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.5), transparent 60%); mix-blend-mode: soft-light; }
+.card:hover::after, .sb:hover::after, .rights:hover::after { opacity: 1; }
+.steps li.card::after { display: none; }
+
+/* icons wake up when their card is hovered */
+.feat-ic, .also .n, .sb-ic { transition: rotate 0.5s var(--spring), scale 0.4s var(--spring), background-color 0.3s; }
+.show:hover .feat-ic, .also li:hover .n, .sb:hover .sb-ic { rotate: -10deg; scale: 1.14; }
+.feat-ic svg, .also .n svg, .sb-ic svg { transition: transform 0.5s var(--spring); }
+.show:hover .feat-ic svg, .also li:hover .n svg, .sb:hover .sb-ic svg { transform: scale(1.08) rotate(10deg); }
+
+/* floating chips in the hero react to the pointer */
+.float:hover { scale: 1.08; }
+.win:hover { box-shadow: 0 50px 80px -20px rgba(0, 0, 0, 0.28); }
+.win-rail span { transition: scale 0.3s var(--spring), background-color 0.25s, color 0.25s; }
+.win-rail span:hover { scale: 1.18; color: var(--text); }
+.win-bar i { transition: scale 0.3s var(--spring); }
+.win-bar:hover i { scale: 1.25; }
+
+/* the underlined phrase in the headline draws itself in */
+.hero .display .mint { text-decoration-color: transparent; animation: ul-in 0.9s var(--out) 1s forwards; }
+@keyframes ul-in { to { text-decoration-color: var(--lilac, currentColor); } }
+
+/* ----------------------------------------------------- links, footer */
+.fine a, .sect-lede a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size 0.4s var(--out); text-decoration: none; }
+.fine a:hover, .sect-lede a:hover { background-size: 100% 1.5px; }
+.site-foot nav a { transition: translate 0.3s var(--out), color 0.2s; transform: none !important; }
+.site-foot nav a:hover { translate: 6px 0; }
+.totop { transition: background-color 0.2s, color 0.2s, translate 0.35s var(--spring), scale 0.3s var(--spring); }
+.totop:hover { translate: 0 -5px; scale: 1.1; }
+.totop:active { scale: 0.92; }
+.footer-brand img { transition: rotate 0.6s var(--spring); }
+.footer-brand:hover img { rotate: 360deg; }
+
+/* ------------------------------------------------------ magnetic cta */
+[data-magnet] { transition: translate 0.2s var(--out), scale 0.35s var(--spring), box-shadow 0.3s var(--out), background-color 0.25s, color 0.25s; }
+
+/* ------------------------------------------------------- reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; transition-delay: 0s !important; }
+  .rv { filter: none; transform: none; }
+  .progress { display: none; }
+}

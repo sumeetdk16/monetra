@@ -141,6 +141,8 @@ const reveal = new IntersectionObserver((entries) => {
 $$('.sect-head, .show .copy, .show .vis, .also li, .steps li, .acc details, .privacy-sec .head, .close').forEach((el, i) => {
   el.classList.add('rv');
   el.style.transitionDelay = `${(i % 3) * 70}ms`;
+  // the stagger is for the entrance only; clear it so hover effects respond instantly
+  el.addEventListener('transitionend', (e) => { if (e.propertyName === 'opacity') el.style.transitionDelay = ''; });
   reveal.observe(el);
 });
 
