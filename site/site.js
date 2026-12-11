@@ -18,38 +18,68 @@ const $$ = (s) => [...document.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ------------------------------------------------------------------ theme
-const themeBtn = $('#theme');
+const themeBtns = $$('[data-theme-btn]');
 function paintTheme() {
   const dark = document.documentElement.dataset.theme === 'dark';
-  themeBtn.innerHTML = dark ? ICONS.sun : ICONS.moon;
-  themeBtn.ariaLabel = themeBtn.title = dark ? 'Switch to light' : 'Switch to dark';
+  for (const b of themeBtns) {
+    b.innerHTML = dark ? ICONS.sun : ICONS.moon;
+    b.ariaLabel = b.title = dark ? 'Switch to light' : 'Switch to dark';
+  }
 }
-themeBtn.addEventListener('click', () => {
+themeBtns.forEach((b) => b.addEventListener('click', () => {
   const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   document.documentElement.dataset.theme = next;
   try { localStorage.setItem('monetra-site-theme', next); } catch {}
   paintTheme();
-});
+}));
 paintTheme();
 
-// --------------------------------------------------------- pill bar, menu
-const menuB = $('#menu-b'), sheet = $('#sheet');
-function setMenu(open) {
-  menuB.setAttribute('aria-expanded', String(open));
-  sheet.hidden = !open;
-}
-menuB.addEventListener('click', () => setMenu(sheet.hidden));
-sheet.addEventListener('click', (e) => e.target.closest('a') && setMenu(false));
-addEventListener('keydown', (e) => e.key === 'Escape' && setMenu(false));
-addEventListener('scroll', () => document.body.classList.toggle('scrolled', scrollY > 24), { passive: true });
+// ------------------------------------------------------------ notch bar
+const bar = $('#notchbar'), island = $('#notch-m'), menuB = $('#menu-b'), sheet = $('#sheet');
+const menuLabel = $('#menu-label'), chip = $('#notch-chip'), items = $('#notch-items');
+const wide = matchMedia('(min-width: 1081px)');
 
-// the section you are reading lights up in the bar
-const navLinks = $$('.pill-nav a');
-const navObserver = new IntersectionObserver((entries) => {
-  for (const e of entries) {
-    if (!e.isIntersecting) continue;
-    navLinks.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === `#${e.target.id}`));
+function setMenu(open) {
+  island.classList.toggle('open', open);
+  bar.classList.toggle('menu-open', open);
+  menuB.setAttribute('aria-expanded', String(open));
+  sheet.inert = !open;
+}
+menuB.addEventListener('click', () => setMenu(!island.classList.contains('open')));
+sheet.addEventListener('click', (e) => e.target.closest('a') && setMenu(false));
+$('#scrim').addEventListener('click', () => setMenu(false));
+addEventListener('keydown', (e) => e.key === 'Escape' && setMenu(false));
+wide.addEventListener('change', () => { setMenu(false); placeChip(); });
+
+// the sliding chip sits behind whichever link is active (desktop)
+let chipReady = false;
+function placeChip() {
+  const a = items.querySelector('a.on');
+  chip.style.opacity = a ? '1' : '0';
+  if (!a || !a.offsetWidth) return;
+  if (!chipReady) chip.style.transition = 'none';
+  chip.style.setProperty('--x', `${a.offsetLeft}px`);
+  chip.style.setProperty('--w', `${a.offsetWidth}px`);
+  if (!chipReady) { chip.offsetWidth; chip.style.transition = ''; chipReady = true; }
+}
+addEventListener('resize', placeChip);
+document.fonts?.ready.then(placeChip);
+
+// the section you are reading lights up in the bar (and names the drop-down)
+const navLinks = $$('.notch-items a, .nm-list a:not(.notch-cta)');
+function setActive(hash) {
+  let label = 'Menu';
+  for (const a of navLinks) {
+    const on = a.getAttribute('href') === hash;
+    a.classList.toggle('on', on);
+    on ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current');
+    if (on) label = a.textContent;
   }
+  menuLabel.textContent = label;
+  placeChip();
+}
+const navObserver = new IntersectionObserver((entries) => {
+  for (const e of entries) if (e.isIntersecting) setActive(`#${e.target.id}`);
 }, { rootMargin: '-45% 0px -50% 0px' });
 $$('main section[id]').forEach((s) => navObserver.observe(s));
 
@@ -206,7 +236,7 @@ function draw({ animate = true } = {}) {
     <div class="wc-top"><span>Spent online ${esc(phrase)}</span><span class="chip ${live ? 'ok' : 'plain'}">${live ? 'Your data' : 'Sample'}</span></div>
     <p class="wc-num"><span class="cur">₹</span><span id="odo">0</span></p>
     <p class="wc-sub">${live ? `${plural(appsOn, 'app')} connected · ` : ''}${plural(sum.orders, 'order')}</p>
-    <div class="wc-bars">${bars(series.map((m) => ({ label: m.label[0], value: m.net, sub: `${MONTHS_LONG[m.m]} · ${plural(m.count, 'order')}` })), { height: 110 })}</div>
+    <div class="wc-bars">${bars(series.map((m) => ({ label: m.label[0], value: m.net, sub: `${MONTHS_LONG[m.m]} · ${plural(m.count, 'order')}` })), { height: 150 })}</div>
     <p class="wc-cap">${live ? `From Monetra in this browser · updated ${ago(Math.max(0, ...Object.values(current.connections).map((c) => c.lastSync || 0)))}` : 'Sample figures. Yours appear once you connect an app.'}</p>`;
   const odo = $('#odo');
   if (animate) countUp(odo, sum.spent); else odo.textContent = Math.round(sum.spent).toLocaleString('en-IN');

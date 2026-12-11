@@ -73,13 +73,9 @@ body { background: transparent; color: var(--text); font-family: var(--ui); line
 .hero-cta .btn.lg, .close .btn.lg { border-radius: 6px; padding: 15px 26px; font-size: 15px; }
 
 /* ------------------------------------------------------------ nav */
-.pill { border-radius: 12px; background: rgba(255, 255, 255, 0.8); box-shadow: none; }
-.menu-b { border-radius: 6px; font-weight: 500; }
-.sheet { border-radius: 12px; box-shadow: var(--shadow); }
-.sheet a:not(.btn) { border-radius: 6px; font-weight: 500; }
 
 /* ------------------------------------------------------------ cards: flat, hairline, 12px */
-.win, .acc details, .slip, .float, .fl-total, .track li, .sheet { box-shadow: none; }
+.win, .acc details, .slip, .float, .fl-total, .track li { box-shadow: none; }
 .win { border-radius: 12px; border: 1px solid var(--hair); box-shadow: var(--shadow); }
 .win-bar { background: var(--surface); border-bottom: 1px solid var(--hair); }
 .win-bar i { background: #e3e2de; }
@@ -154,7 +150,6 @@ body { background: transparent; color: var(--text); font-family: var(--ui); line
 /* only the nav bar keeps a subtle blur (liquid-glass.js); panels stay flat */
 .glass { position: relative; background: rgba(255, 255, 255, 0.82); border: 1px solid var(--hair); box-shadow: none; }
 .glass.lg-fallback { background: rgba(255, 255, 255, 0.9); }
-.pillbar .pill.glass { position: relative; }
 @media (prefers-reduced-transparency: reduce) {
   .glass { background: var(--surface); backdrop-filter: none !important; }
 }

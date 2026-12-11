@@ -16,37 +16,52 @@
       document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
     } catch {}
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../src/shared/ui.css" />
   <link rel="stylesheet" href="../src/app/app.css" />
   <link rel="stylesheet" href="site.css" />
+  <link rel="stylesheet" href="notch.css" />
   <script src="mat.js" defer></script>
 </head>
 <body>
   <canvas id="mat" aria-hidden="true"></canvas>
   <a class="skip" href="#main">Skip to content</a>
 
-  <!-- ----------------------------------------------------------- pill bar -->
-  <header class="pillbar">
-    <div class="pill">
+  <!-- ------------------------------------------------------- notch bar -->
+  <!-- Three notches hang from the top edge on wide screens; one compact island with a drop-down on narrow ones. -->
+  <header class="notchbar" id="notchbar">
+    <div class="notch-scrim" id="scrim" aria-hidden="true"></div>
+
+    <nav class="notch notch-c" aria-label="Main">
       <a class="brand" href="#top" aria-label="Monetra home">
-        <img src="../icons/icon128.png" alt="" width="34" height="34" />
+        <img src="../icons/icon128.png" alt="" width="28" height="28" />
         <span class="name">Monetra</span>
       </a>
-      <nav class="pill-nav" aria-label="Main">
-        <a href="#yours">Your spending</a>
-        <a href="#features">Features</a>
-        <a href="#how">How it works</a>
-        <a href="#privacy">Privacy</a>
-        <a href="#faq">Questions</a>
-      </nav>
-      <button class="menu-b" id="menu-b" type="button" aria-expanded="false" aria-controls="sheet">Menu<span class="burger" aria-hidden="true"></span></button>
-      <button class="round" id="theme" type="button" aria-label="Light or dark"></button>
-      <a class="btn primary pill-cta" href="#get" data-cta>Get Monetra</a>
-    </div>
-    <nav class="sheet" id="sheet" aria-label="Menu" hidden>
-      <a href="#yours">Your spending</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="#faq">Questions</a>
-      <a class="btn primary" href="#get" data-cta>Get Monetra</a>
+      <div class="notch-items" id="notch-items">
+        <span class="notch-chip" id="notch-chip" aria-hidden="true"></span>
+        <a href="#yours">Your spending</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="#faq">Questions</a>
+      </div>
+      <div class="notch-act">
+        <button class="notch-btn" type="button" data-theme-btn aria-label="Light or dark"></button>
+        <a class="notch-cta" href="#get" data-cta>Get Monetra</a>
+      </div>
     </nav>
+
+    <div class="notch notch-m" id="notch-m">
+      <div class="nm-bar">
+        <a class="brand" href="#top" aria-label="Monetra home"><img src="../icons/icon128.png" alt="" width="26" height="26" /></a>
+        <button class="nm-trigger" id="menu-b" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Toggle navigation menu"><span id="menu-label">Menu</span><svg class="chev" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+        <button class="notch-btn" type="button" data-theme-btn aria-label="Light or dark"></button>
+      </div>
+      <nav class="nm-drawer" id="sheet" aria-label="Menu" inert>
+        <div class="nm-clip"><div class="nm-list">
+          <a href="#yours">Your spending</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="#faq">Questions</a>
+          <a class="notch-cta" href="#get" data-cta>Get Monetra</a>
+        </div></div>
+      </nav>
+    </div>
   </header>
 
   <main id="main">
@@ -209,20 +224,27 @@
     <div class="footer-grid">
       <div class="footer-brand">
         <a class="brand" href="#top"><img src="../icons/icon128.png" alt="" width="34" height="34" /><span class="name">Monetra</span></a>
-        <p>Your Money. Your Mantra. Expense intelligence that lives in your own browser.</p>
+        <p class="tag">Your Money. Your Mantra.</p>
+        <p>Expense intelligence that lives in your own browser. Your orders are read on your device and never leave it.</p>
         <ul class="trust"><li>Private by design</li><li>No tracking</li><li>Delete any time</li></ul>
       </div>
-      <nav><h2>Product</h2><a href="#features">Features</a><a href="#yours">Your spending</a><a href="#how">How it works</a></nav>
-      <nav><h2>Help</h2><a href="#faq">Questions</a><a href="#privacy">Privacy</a><a href="privacy.html#your-controls">Delete your data</a></nav>
-      <nav><h2>Legal</h2><a href="privacy.html">Privacy policy</a><a href="privacy.html#permissions">Permissions</a></nav>
+      <nav aria-label="Product"><h2>Product</h2><a href="#features">Features</a><a href="#yours">Your spending</a><a href="#how">How it works</a><a href="#get">Get Monetra</a></nav>
+      <nav aria-label="Help"><h2>Help</h2><a href="#faq">Questions</a><a href="#privacy">Privacy</a><a href="privacy.html#your-controls">Delete your data</a></nav>
+      <nav aria-label="Legal"><h2>Legal</h2><a href="privacy.html">Privacy policy</a><a href="privacy.html#permissions">Permissions</a></nav>
+      <div class="foot-apps"><h2>Reads orders from</h2><ul><li>Swiggy</li><li>Zomato</li><li>Amazon</li><li>Flipkart</li><li>Blinkit</li><li>Zepto</li><li>JioMart</li><li>Myntra</li></ul></div>
     </div>
     <div class="footer-base">
       <p>Monetra is independent and not affiliated with Swiggy, Zomato, Amazon, Flipkart, Blinkit, Zepto, JioMart or Myntra. App names are used only to say which apps Monetra can read.</p>
-      <p>© 2026 Monetra</p>
+      <div class="base-end">
+        <p>© 2026 Monetra<br /><span class="credit">Crowd by <a href="https://skiper-ui.com" rel="noopener">Skiper UI</a> · Illustrations by <a href="https://www.openpeeps.com" rel="noopener">Open Peeps</a></span></p>
+        <a class="totop" href="#top" aria-label="Back to top">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
     </div>
+    <div class="crowd" aria-hidden="true"><canvas data-src="peeps.png"></canvas></div>
   </footer>
 
   <div class="tip" id="tip" role="tooltip"></div>
   <script type="module" src="site.js"></script>
+  <script src="crowd.js" defer></script>
 </body>
 </html>
