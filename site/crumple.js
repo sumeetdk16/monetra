@@ -183,7 +183,7 @@ function createPaperPath(rest, triangles, shortSide, density, sharpness, depth, 
   for (let step = 1; step <= totalSteps; step++) {
     const progress = step / totalSteps;
     const compression = progress * progress * (3 - 2 * progress);
-    const radius = initialRadius * (1 - compression) + shortSide * (0.19 - depth * 0.025) * compression;
+    const radius = initialRadius * (1 - compression) + shortSide * (0.14 - depth * 0.02) * compression;
     before.set(points);
     for (let i = 0; i < points.length; i += 3) {
       const x = rest[i] / shortSide,
@@ -601,11 +601,11 @@ export function mountPaperCrumple(root, props = {}) {
           const r = Math.hypot(ox, oy, oz) || 1;
           const depth = THREE.MathUtils.smoothstep(r / maxR, 0.25, 0.95);         // 0 deep inside .. 1 on the skin
           const facing = (ox * nx + oy * ny + oz * nz) / (r * length);            // -1 faces the centre .. 1 faces out
-          const ao = (0.32 + 0.68 * depth) * (0.62 + 0.38 * THREE.MathUtils.smoothstep(facing, -0.6, 0.7));
+          const ao = (0.55 + 0.45 * depth) * (0.8 + 0.2 * THREE.MathUtils.smoothstep(facing, -0.6, 0.7));
           const shade = 1 - occlusion * (1 - ao);
           renderColors[i * 3] = shade;
-          renderColors[i * 3 + 1] = shade * 0.985; // shadowed paper goes a touch warm
-          renderColors[i * 3 + 2] = shade * 0.955;
+          renderColors[i * 3 + 1] = shade; // neutral: shadowed white paper stays grey, never yellow
+          renderColors[i * 3 + 2] = shade;
         } else {
           renderColors[i * 3] = renderColors[i * 3 + 1] = renderColors[i * 3 + 2] = 1;
         }

@@ -375,7 +375,7 @@ draw();
       d[i] += n; d[i + 1] += n; d[i + 2] += n;
     }
     x.putImageData(grain, 0, 0);
-    x.strokeStyle = 'rgba(120, 100, 70, 0.05)';
+    x.strokeStyle = 'rgba(110, 110, 110, 0.05)';
     for (let i = 0; i < 160; i++) {
       const px = Math.random() * c.width, py = Math.random() * c.height, a = Math.random() * 6.28, l = (8 + Math.random() * 22) * k;
       x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke();
@@ -427,8 +427,8 @@ draw();
     if (!box.width || !box.height) return;
     lastW = Math.round(box.width);
     handle?.destroy();
-    padY = 170;
-    padX = Math.max(0, Math.min(170, Math.floor((document.documentElement.clientWidth - box.width) / 2)));
+    padY = 280;
+    padX = Math.max(0, Math.min(280, Math.floor((document.documentElement.clientWidth - box.width) / 2)));
     stage.style.inset = `-${padY}px -${padX}px`;
     await document.fonts.ready;
     mod ||= await import('./crumple.js');
@@ -438,13 +438,13 @@ draw();
       src: sheetImage(w, h, k),
       alt: 'Track smart. Spend wise.',
       width: w, height: h,
-      // a finer mesh and more, sharper folds give a tight ball of small creases
-      // (the defaults make a few big flat facets), with a soft shadow beneath
-      detail: 112, foldCount: 10, wrinkleDepth: 0.8, foldSharpness: 0.65,
-      crumpleAmount: 1, paperTexture: 0.5, roughness: 0.95, lightIntensity: 2.4,
-      paperColor: '#ffffff', shadow: true, shadowOpacity: 0.3,
-      releaseBehavior: 'restore', dragRotation: 6, dragRadius: 120,
-      seed: 11
+      // React Bits "Paper Crumple" customize config
+      releaseBehavior: 'restore', crumpleAmount: 0.85, crumpleDuration: 0.55, releaseDuration: 0.4,
+      creaseStrength: 0.18, foldCount: 6, foldSharpness: 0.6, wrinkleDepth: 0.5,
+      paperTexture: 0.08, roughness: 0.92, paperColor: '#ffffff',
+      lightIntensity: 2.4, lightAngle: -35, shadow: true, shadowOpacity: 0.16,
+      draggable: true, dragRotation: 10, dragRadius: 180, returnToOrigin: true,
+      imageFit: 'contain', rotation: 0, seed: 7, detail: 64
     });
     close.classList.add('on-paper');
   }
