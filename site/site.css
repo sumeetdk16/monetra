@@ -112,8 +112,8 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 .feat-ic svg { width: 24px; height: 24px; }
 .vis { border-radius: var(--r-band); }
 .vis.card { padding: 26px; box-shadow: var(--shadow); }
-.heat { overflow-x: auto; }
-.heat .heatmap { min-width: 600px; }
+.heat { overflow-x: hidden; }
+.heat .heatmap { min-width: 0; width: 100%; }
 .heat-stats { display: flex; gap: 28px; margin-bottom: 16px; flex-wrap: wrap; }
 
 /* the pile of order slips */
@@ -570,10 +570,10 @@ html[data-theme="light"] { --text: #0a1a0f; --dim: #12281a; --faint: #1a3123; --
    #262626). No tinted or warm greys.
    ====================================================================== */
 html[data-theme="dark"] {
-  --black: #000000; --surface: #000000; --raised: #171717;
-  --hair: #262626; --hair-hi: #373737;
+  --black: #080a08; --surface: #080a08; --raised: #2c2c2e;
+  --hair: #3a3a3c; --hair-hi: #373737;
   --text: #fafafa; --dim: #d4d4d4; --faint: #a3a3a3;
-  --heat-0: #171717;
+  --heat-0: #2c2c2e;
 }
 html[data-theme="dark"] .card:not(li),
 html[data-theme="dark"] .vis.card,
@@ -584,11 +584,11 @@ html[data-theme="dark"] .sb, html[data-theme="dark"] .sb.b1, html[data-theme="da
 html[data-theme="dark"] .rights,
 html[data-theme="dark"] .slip,
 html[data-theme="dark"] .eyebrow {
-  --surface: #000000; --raised: #171717;
+  --surface: #080a08; --raised: #2c2c2e;
   --text: #fafafa; --dim: #d4d4d4; --faint: #a3a3a3;
   --accent-ink: #a9d493;
-  --hair: #262626;
-  background: #000000;
+  --hair: #3a3a3c;
+  background: #080a08;
   color: #fafafa;
   backdrop-filter: none; -webkit-backdrop-filter: none;
 }
@@ -596,16 +596,16 @@ html[data-theme="dark"] .eyebrow {
 html[data-theme="dark"] .track li { background: #f6f3ec; color: #111; --text: #111; border: 0; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); }
 html[data-theme="dark"] .sb h3 { color: #fafafa; }
 html[data-theme="dark"] .sb p { color: #d4d4d4; }
-html[data-theme="dark"] .win-bar { background: #000000; }
-html[data-theme="dark"] .win-rail { background: #000000; border-right: 1px solid #262626; }
+html[data-theme="dark"] .win-bar { background: #080a08; }
+html[data-theme="dark"] .win-rail { background: #080a08; border-right: 1px solid #3a3a3c; }
 html[data-theme="dark"] .win-rail span.on { background: #fafafa; color: #000000; }
-html[data-theme="dark"] .hero .eyebrow { background: #000000; color: #fafafa; }
+html[data-theme="dark"] .hero .eyebrow { background: #080a08; color: #fafafa; }
 
 /* ---- light-theme polish ---- */
 /* nav CTA: light pill on the black bar, dark text (was white-on-white) */
 /* theme toggle ring readable on black */
 /* chart: empty-month bars visible on black, peak stays mint */
-html[data-theme="dark"] .win .wc-bars .bars .bar { fill: #262626; }
+html[data-theme="dark"] .win .wc-bars .bars .bar { fill: #3a3a3c; }
 html[data-theme="dark"] .win .wc-bars .bars .bar.peak { fill: var(--accent); }
 html[data-theme="dark"] .win .wc-bars text { fill: #a3a3a3; }
 /* window dots */
@@ -616,9 +616,9 @@ html[data-theme="light"] .btn:not(.primary) { color: #0a0a0a; }
 
 /* FAQ (dark): separate black rounded rows with inner padding, not one flush slab */
 html[data-theme="dark"] .acc { gap: 10px; border-top: 0; }
-html[data-theme="dark"] .acc details { border: 1px solid #262626; border-radius: 22px; padding: 0 26px; }
+html[data-theme="dark"] .acc details { border: 1px solid #3a3a3c; border-radius: 22px; padding: 0 26px; }
 html[data-theme="dark"] .acc summary { padding: 22px 0; }
-html[data-theme="dark"] .acc summary::after { background: #171717; color: #fafafa; }
+html[data-theme="dark"] .acc summary::after { background: #2c2c2e; color: #fafafa; }
 html[data-theme="dark"] .acc details[open] summary::after { background: var(--accent); color: #000000; }
 
 /* ---- light theme contrast: copy on the green mat is pure ink (>= 4.5:1 on the darkest mat tone) ---- */
@@ -669,7 +669,7 @@ html[data-theme="light"] .hero-lede, html[data-theme="light"] .ticks, html[data-
 html[data-theme="light"] .trust, html[data-theme="light"] .trust li { color: #404040; font-weight: 500; }
 html[data-theme="light"] .btn:not(.primary) { color: #0a0a0a; }
 /* dark: page is #000, boxes are #000 with #262626 hairlines; the grid shows through faintly */
-html[data-theme="dark"] .card:not(li), html[data-theme="dark"] .win { border: 1px solid #262626; }
+html[data-theme="dark"] .card:not(li), html[data-theme="dark"] .win { border: 1px solid #3a3a3c; }
 
 /* ---- green mat is back (both themes); page ground matches it, copy on the mat is pure ink in light ---- */
 html { background: #3f9a63; }
@@ -810,3 +810,31 @@ html[data-theme="light"] .eyebrow, html[data-theme="light"] .hero .eyebrow {
   display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%;
   background: #3e8e41; opacity: 1; box-shadow: 0 0 0 3px rgba(62, 142, 65, 0.2);
 }
+
+/* hero window (dark): #040404 */
+html[data-theme="dark"] .hero .win,
+html[data-theme="dark"] .hero .win-bar,
+html[data-theme="dark"] .hero .win-rail { --surface: #040404; background: #040404; }
+
+/* faq: center the column; heading and list share one left edge */
+.faq .sect-head, .faq .acc { max-width: 900px; margin-inline: auto; }
+.faq .sect-head { margin-bottom: 48px; }
+
+/* footer in the dark theme: #080A08 ground, light type */
+html[data-theme="dark"] .site-foot {
+  --text: #f1efea; --dim: #c4c3bd; --faint: #8f8e88;
+  --hair: rgba(255, 255, 255, 0.14); --hair-hi: rgba(255, 255, 255, 0.24);
+  --accent-ink: #a9d493; --accent-soft: rgba(169, 212, 147, 0.14);
+  background: #080A08;
+}
+html[data-theme="dark"] .site-foot .totop:hover { background: #f1efea; color: #080A08; }
+
+/* hide the page scrollbar (scrolling still works) */
+html { scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* no rubber-band past the page end: the crowd is the last thing on screen */
+html, body { overscroll-behavior: none; }
+.site-foot { margin-bottom: 0; padding-bottom: 0; }
+.site-foot .crowd { margin-bottom: 0; }
+.site-foot .crowd canvas { display: block; }

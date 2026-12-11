@@ -60,6 +60,7 @@ function techText(container, opts) {
     let glyphs = [];
     let presence = 0;
     let clock = 0;
+    let lastView = null;
     let pulse = 0;
     let placed = false;
     let dragging = -1;
@@ -636,6 +637,7 @@ function techText(container, opts) {
       last = now;
       const { ink, accent } = palette(s);
       const view = ensureLayout(s, ink);
+      lastView = view;
       const damping = 2 * Math.sqrt(SPRING) * (1 - clamp01(s.bounce) * 0.96);
 
       if (s.intro !== introKind) {
@@ -648,7 +650,7 @@ function techText(container, opts) {
       introducing = introOn && progress < 1;
 
       const myTurn = !s.group || s.group.current === s.groupIndex;
-      const sweeping = !introducing && s.sweep && !reducedMotion && !pointer.inside && dragging < 0 && myTurn;
+      const sweeping = !introducing && s.sweep && !reducedMotion && !pointer.inside && dragging < 0 && myTurn && !(s.group && s.group.hover != null);
       if (sweeping) {
         clock += dt * s.speed;
         // one pass left to right, then hand the box to the next line
@@ -849,16 +851,28 @@ function techText(container, opts) {
     const onMove = e => {
       locate(e);
       pointer.inside = true;
+      if (settings.group) settings.group.hover = settings.groupIndex;
       wake();
     };
     const onLeave = () => {
       if (dragging >= 0) return;
       pointer.inside = false;
+      const g = settings.group;
+      if (g && g.hover === settings.groupIndex) {
+        g.hover = null;
+        // resume the sweep from where the cursor left, on this line
+        if (lastView && lastView.right > lastView.left) {
+          const f = Math.min(1, Math.max(0, (pointer.x - lastView.left) / (lastView.right - lastView.left)));
+          clock = Math.acos(1 - 2 * f) / 0.45;
+        }
+        g.current = settings.groupIndex;
+      }
       wake();
     };
     const onDown = e => {
       locate(e);
       pointer.inside = true;
+      if (settings.group) settings.group.hover = settings.groupIndex;
       const s = settings;
       const primary = e.pointerType !== 'mouse' || e.button === 0;
       const index = introducing || !primary ? -1 : glyphAt(pointer.x, pointer.y);
@@ -932,7 +946,7 @@ window.techText = techText;
 (function () {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var lines = Array.prototype.slice.call(document.querySelectorAll('[data-tt]'));
-  var group = { current: 0, members: [] };
+  var group = { current: 0, members: [], hover: null };
   lines.forEach(function (el, i) {
     var cs = getComputedStyle(el);
     var text = el.textContent.trim();
@@ -942,7 +956,7 @@ window.techText = techText;
     el.classList.add('tt-on');
     techText(el, {
       text: text, fontSize: size, fontWeight: 500, letterSpacing: -0.05, align: 'left', lineStyle: 'solid',
-      strokeWidth: 1.25, specks: 0, labels: false, accentColor: '#ffffff', speed: 1, reach: 170,
+      strokeWidth: 1.25, specks: 0, labels: false, accentColor: 'currentColor', speed: 1, reach: 170,
       bounce: 0.2, intro: 'metrics', introDuration: 2, group: group, groupIndex: i
     });
   });

@@ -180,3 +180,14 @@ html .hero .eyebrow { margin-bottom: 46px; }
 .also li { grid-template-columns: auto 1fr; column-gap: 12px; row-gap: 10px; align-items: center; }
 .also .n { margin-bottom: 0; }
 .also li > span:last-child { grid-column: 1 / -1; }
+
+/* privacy boxes: lined note paper as the card background */
+#privacy .sb, html[data-theme] #privacy .sb,
+#privacy .rights, html[data-theme] #privacy .rights {
+  --text: #17181a; --dim: #3d4046; --ink: #17181a; --surface: #fff; --accent-ink: #1f7a3d;
+  background: #fbfbfc url("lined.jpg") center / 100% 100% no-repeat; color: #17181a;
+  border: 1px solid rgba(23, 24, 26, 0.12); border-radius: 6px; box-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.45);
+}
+#privacy .sb h3, #privacy .rights b { color: #17181a; }
+#privacy .sb p, #privacy .rights li { color: #3d4046; }
+#privacy .sb-ic { background: #17181a; color: #fff; }
