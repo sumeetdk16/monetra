@@ -656,3 +656,6 @@ html[data-theme="light"] .privacy a, html[data-theme="light"] #privacy a:not(.bt
 html[data-theme="light"] .site-foot a { color: #000000; }
 html[data-theme="light"] .ticks li, html[data-theme="light"] .ticks { color: #000000; }
 html[data-theme="light"] .trust, html[data-theme="light"] .trust li { color: #000000; }
+
+/* light theme: let the sunlit mat show at full strength (the pastel washes were bleaching it) */
+html[data-theme="light"] .blobs { display: none; }

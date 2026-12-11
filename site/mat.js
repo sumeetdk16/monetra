@@ -52,10 +52,10 @@
     '  vec2 q = px + vec2(0.0, uScroll * 0.25);',
     '  float warp = (noise(q / 420.0 + t * 0.02) - 0.5) * 70.0;',
     '  float d = q.x * 0.669 - q.y * 0.743 + warp + t * 9.0;',
-    '  float band = 0.5 + 0.5 * sin(d / 170.0 * 6.2832);',
-    '  band = smoothstep(0.12, 0.88, band);',
+    '  float band = 0.5 + 0.5 * sin(d / 260.0 * 6.2832);',
+    '  band = smoothstep(0.10, 0.90, band);',
 
-    '  vec3 litL = vec3(0.330, 0.655, 0.445), shL = vec3(0.215, 0.470, 0.345);',
+    '  vec3 litL = vec3(0.250, 0.580, 0.380), shL = vec3(0.180, 0.450, 0.320);',
     '  vec3 litD = vec3(0.105, 0.270, 0.175), shD = vec3(0.058, 0.165, 0.115);',
     '  vec3 col = mix(mix(shL, litL, band), mix(shD, litD, band), uDark);',
     '  float grain = 0.5 * noise(px * 0.9) + 0.5 * noise(px * 2.3 + 11.0);',
