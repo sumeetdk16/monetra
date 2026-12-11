@@ -406,8 +406,12 @@ draw();
       src: sheetImage(w, h, k),
       alt: 'Track smart. Spend wise.',
       width: w, height: h,
-      paperColor: '#ffffff', shadow: false,
-      crumpleAmount: 0.8, releaseBehavior: 'restore', dragRotation: 6, dragRadius: 120,
+      // a finer mesh and more, sharper folds give a tight ball of small creases
+      // (the defaults make a few big flat facets), with a soft shadow beneath
+      detail: 112, foldCount: 10, wrinkleDepth: 0.8, foldSharpness: 0.65,
+      crumpleAmount: 1, paperTexture: 0.5, roughness: 0.95, lightIntensity: 2.4,
+      paperColor: '#ffffff', shadow: true, shadowOpacity: 0.3,
+      releaseBehavior: 'restore', dragRotation: 6, dragRadius: 120,
       seed: 11
     });
     close.classList.add('on-paper');

@@ -252,7 +252,7 @@ export function mountPaperCrumple(root, props = {}) {
   const pathCache = { current: null };
   const resetRef = { current: null };
   const cancelRef = { current: null };
-  const shadowFilter = shadow ? `drop-shadow(0 6px 10px rgb(0 0 0 / ${clamp(finite(shadowOpacity, 0.08), 0, 1)}))` : '';
+  const shadowFilter = shadow ? `drop-shadow(0 4px 4px rgb(0 0 0 / ${clamp(finite(shadowOpacity, 0.08), 0, 1) * 0.8})) drop-shadow(0 18px 22px rgb(0 0 0 / ${clamp(finite(shadowOpacity, 0.08), 0, 1)}))` : '';
 
   root.classList.add('paper-crumple');
   const canvas = document.createElement('canvas');
@@ -314,7 +314,7 @@ export function mountPaperCrumple(root, props = {}) {
     const paperHeight = Math.max(1, finite(height, 400));
     const aspect = paperHeight / paperWidth;
     const shortSide = Math.min(1, aspect);
-    const resolution = Math.round(clamp(finite(detail, 64) / 4, 8, 24));
+    const resolution = Math.round(clamp(finite(detail, 64) / 4, 8, 40));
     const columns = Math.max(8, Math.round(resolution / Math.max(1, aspect)));
     const rows = Math.max(8, Math.round(resolution * Math.min(1, aspect)));
     const rng = randomSource(finite(seed, 7));
@@ -358,6 +358,8 @@ export function mountPaperCrumple(root, props = {}) {
     const renderPositions = new Float32Array(indices.length * 3);
     const renderNormals = new Float32Array(indices.length * 3);
     const renderUvs = new Float32Array(indices.length * 2);
+    // Monetra: per-vertex occlusion, so the crevices of the ball go dark
+    const renderColors = new Float32Array(indices.length * 3).fill(1);
     const faceNormals = new Float32Array(indices.length);
     const incidentFaces = Array.from({ length: count }, () => []);
     for (let i = 0; i < indices.length; i++) {
@@ -369,6 +371,7 @@ export function mountPaperCrumple(root, props = {}) {
     geometry.setAttribute('position', new THREE.BufferAttribute(renderPositions, 3).setUsage(THREE.DynamicDrawUsage));
     geometry.setAttribute('normal', new THREE.BufferAttribute(renderNormals, 3).setUsage(THREE.DynamicDrawUsage));
     geometry.setAttribute('uv', new THREE.BufferAttribute(renderUvs, 2));
+    geometry.setAttribute('color', new THREE.BufferAttribute(renderColors, 3).setUsage(THREE.DynamicDrawUsage));
     const grainData = new Uint8Array(128 * 128 * 4);
     for (let i = 0; i < grainData.length; i += 4) {
       const value = 100 + Math.floor(rng() * 155);
@@ -388,6 +391,7 @@ export function mountPaperCrumple(root, props = {}) {
       bumpScale: clamp(finite(paperTexture, 0.08), 0, 1) * 0.32,
       alphaTest: 0.04,
       alphaToCoverage: true,
+      vertexColors: true,
       flatShading: false
     };
     const frontMaterial = new THREE.MeshStandardMaterial({ ...materialOptions, side: THREE.FrontSide });
@@ -448,11 +452,17 @@ export function mountPaperCrumple(root, props = {}) {
     const scene = new THREE.Scene();
     scene.add(sheet);
     const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 10000);
-    const ambient = new THREE.HemisphereLight(0xffffff, 0xa4a0b0, 1.35);
+    // Monetra: a dimmer, warm fill (the original 1.35 white fill flattened the
+    // facets) and a cool rim from behind, so the creases read
+    const ambient = new THREE.HemisphereLight(0xfff6e8, 0x5d5a52, 0.75);
     scene.add(ambient);
+    const rim = new THREE.DirectionalLight(0xdfe8ff, 0.55);
+    scene.add(rim, rim.target);
     const light = new THREE.DirectionalLight(0xfffaf0, Math.max(0, finite(lightIntensity, 1.8)));
     light.castShadow = shadow;
-    light.shadow.mapSize.set(1024, 1024);
+    // Monetra: a finer shadow map; at 1024 spread over the whole canvas each
+    // texel was wider than the small facets of the ball
+    light.shadow.mapSize.set(2048, 2048);
     light.shadow.bias = -0.0002;
     light.shadow.normalBias = 0.6;
     light.shadow.radius = 3;
@@ -553,6 +563,16 @@ export function mountPaperCrumple(root, props = {}) {
         faceNormals[face + 1] = ny / length;
         faceNormals[face + 2] = nz / length;
       }
+      // Monetra: occlusion. Points deep inside the ball and surfaces facing its
+      // centre get little light; it grows with the crumple, so the flat sheet
+      // (and the words printed on it) keeps its true colour.
+      let cx0 = 0, cy0 = 0, cz0 = 0;
+      const vertexCount = positions.length / 3;
+      for (let p = 0; p < positions.length; p += 3) { cx0 += positions[p]; cy0 += positions[p + 1]; cz0 += positions[p + 2]; }
+      cx0 /= vertexCount; cy0 /= vertexCount; cz0 /= vertexCount;
+      let maxR = 0.000001;
+      for (let p = 0; p < positions.length; p += 3) maxR = Math.max(maxR, Math.hypot(positions[p] - cx0, positions[p + 1] - cy0, positions[p + 2] - cz0));
+      const occlusion = THREE.MathUtils.smoothstep(fold, 0.15, 0.85);
       for (let i = 0; i < indices.length; i++) {
         const source = indices[i] * 3;
         const face = Math.floor(i / 3) * 3;
@@ -576,7 +596,21 @@ export function mountPaperCrumple(root, props = {}) {
         renderNormals[i * 3] = nx / length;
         renderNormals[i * 3 + 1] = ny / length;
         renderNormals[i * 3 + 2] = nz / length;
+        if (occlusion > 0) {
+          const ox = positions[source] - cx0, oy = positions[source + 1] - cy0, oz = positions[source + 2] - cz0;
+          const r = Math.hypot(ox, oy, oz) || 1;
+          const depth = THREE.MathUtils.smoothstep(r / maxR, 0.25, 0.95);         // 0 deep inside .. 1 on the skin
+          const facing = (ox * nx + oy * ny + oz * nz) / (r * length);            // -1 faces the centre .. 1 faces out
+          const ao = (0.32 + 0.68 * depth) * (0.62 + 0.38 * THREE.MathUtils.smoothstep(facing, -0.6, 0.7));
+          const shade = 1 - occlusion * (1 - ao);
+          renderColors[i * 3] = shade;
+          renderColors[i * 3 + 1] = shade * 0.985; // shadowed paper goes a touch warm
+          renderColors[i * 3 + 2] = shade * 0.955;
+        } else {
+          renderColors[i * 3] = renderColors[i * 3 + 1] = renderColors[i * 3 + 2] = 1;
+        }
       }
+      geometry.attributes.color.needsUpdate = true;
       geometry.attributes.position.needsUpdate = true;
       geometry.attributes.normal.needsUpdate = true;
       geometry.computeBoundingSphere();
@@ -682,6 +716,7 @@ export function mountPaperCrumple(root, props = {}) {
       const reach = Math.max(viewportWidth, viewportHeight);
       const angle = THREE.MathUtils.degToRad(finite(lightAngle, -35));
       light.position.set(Math.sin(angle) * reach, Math.cos(angle) * reach, reach * 4);
+      rim.position.set(-Math.sin(angle) * reach * 1.4, -Math.cos(angle) * reach * 1.4, reach * 1.2);
       light.shadow.camera.left = light.shadow.camera.bottom = -reach;
       light.shadow.camera.right = light.shadow.camera.top = reach;
       light.shadow.camera.near = 1;
