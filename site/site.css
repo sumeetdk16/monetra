@@ -570,3 +570,10 @@ html[data-theme="light"] { --text: #0a1a0f; --dim: #12281a; --faint: #1a3123; --
 /* once the words are painted into the sheet, the real ones go invisible but stay for readers, selection and the link */
 .close.on-paper .spot, .close.on-paper .spot .mint, .close.on-paper .pair, .close.on-paper .fine { color: transparent; text-decoration-color: transparent; }
 .close.on-paper .btn.primary, .close.on-paper .btn.primary:hover:not(:disabled) { background: transparent; color: transparent; }
+
+/* let the crumpled sheet leave the box: the section no longer clips, and rides above its neighbours */
+.close { overflow: visible; z-index: 5; }
+.close .paper-stage { pointer-events: none; }
+.close .paper-stage .paper-crumple-hit { pointer-events: auto; }
+/* the section is a centred grid: without these the stage shrinks to its content and slides off-centre */
+.close .paper-stage { justify-self: stretch; align-self: stretch; width: auto; height: auto; }

@@ -325,6 +325,9 @@ draw();
   const stage = $('#paper'), close = $('.close');
   if (!stage || !close || !window.IntersectionObserver) return;
   const INSET = 24; // the sheet sits this far inside the box on every side
+  // the canvas reaches past the box so a crumpled, dragged sheet is never cut
+  // off at its edge; it can't reach past the window sideways (no scrollbar)
+  let padX = 0, padY = 0;
 
   // paint the plain sheet, then everything the section says, at k x CSS pixels
   function sheetImage(w, h, k) {
@@ -349,7 +352,7 @@ draw();
 
     // the section's content, word by word, where the browser laid it out
     const o = stage.getBoundingClientRect();
-    const ox = o.left + INSET, oy = o.top + INSET;
+    const ox = o.left + padX + INSET, oy = o.top + padY + INSET;
     const word = (el, color) => {
       const cs = getComputedStyle(el);
       x.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * k}px ${cs.fontFamily}`;
@@ -388,10 +391,13 @@ draw();
 
   let mod = null, handle = null, timer = 0, lastW = 0;
   async function build() {
-    const box = stage.getBoundingClientRect();
+    const box = close.getBoundingClientRect();
     if (!box.width || !box.height) return;
     lastW = Math.round(box.width);
     handle?.destroy();
+    padY = 170;
+    padX = Math.max(0, Math.min(170, Math.floor((document.documentElement.clientWidth - box.width) / 2)));
+    stage.style.inset = `-${padY}px -${padX}px`;
     await document.fonts.ready;
     mod ||= await import('./crumple.js');
     const w = Math.round(box.width) - INSET * 2, h = Math.round(box.height) - INSET * 2;
@@ -411,10 +417,10 @@ draw();
   new IntersectionObserver((entries, io) => {
     if (!entries.some((e) => e.isIntersecting)) return;
     io.disconnect();
-    build().catch(fail);
+    build().catch((e) => { console.error(e); fail(); });
     new ResizeObserver(() => {
       clearTimeout(timer);
-      timer = setTimeout(() => { if (Math.abs(stage.clientWidth - lastW) > 8) build().catch(fail); }, 250);
-    }).observe(stage);
+      timer = setTimeout(() => { if (Math.abs(close.clientWidth - lastW) > 8) build().catch((e) => { console.error(e); fail(); }); }, 250);
+    }).observe(close);
   }, { rootMargin: '600px 0px' }).observe(stage);
 })();
