@@ -100,9 +100,8 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 .fine { margin-top: 14px; font-size: 13px; color: var(--faint); }
 .fine a { color: var(--accent-ink); }
 
-/* reveal on scroll */
-.rv { opacity: 0; transform: translateY(24px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); }
-.rv.in { opacity: 1; transform: none; }
+/* reveal on scroll: see "animated content" in site.js */
+.ac { opacity: 0; backface-visibility: hidden; }
 
 /* show rows */
 .show { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 56px; align-items: center; padding: 34px 0; }
@@ -270,7 +269,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 @media (prefers-reduced-motion: reduce) {
   .track { animation: none; flex-wrap: wrap; justify-content: center; width: auto; }
   .track li[aria-hidden] { display: none; }
-  .rv { opacity: 1; transform: none; }
+  .ac { opacity: 1; }
   .band .w { opacity: 1; }
   .tilt { transform: none; }
 }

@@ -35,12 +35,7 @@
 @keyframes ping { 0% { box-shadow: 0 0 0 0 var(--accent-soft), 0 0 0 0 var(--accent); } 70%, 100% { box-shadow: 0 0 0 9px transparent, 0 0 0 0 transparent; } }
 
 /* ------------------------------------------------------ scroll reveal */
-/* a softer, longer entrance than the base one; stagger comes from the JS delay */
-.rv { translate: 0 0; transform: translateY(44px) scale(0.975); filter: blur(5px);
-  transition: opacity 0.9s var(--out), transform 0.9s var(--out), filter 0.9s var(--out), translate 0.4s var(--out), box-shadow 0.4s var(--out), background-color 0.3s, border-color 0.3s; }
-.rv.in { transform: none; filter: none; }
-.sect-head.rv .kicker, .sect-head.rv h2 { transition: letter-spacing 1.2s var(--out); }
-.sect-head.rv:not(.in) .kicker { letter-spacing: 0.3em; }
+/* the slide/blur/fade itself is animated by "animated content" in site.js */
 
 /* -------------------------------------------------------------- buttons */
 .btn { position: relative; overflow: hidden; isolation: isolate; will-change: transform;
@@ -89,7 +84,6 @@
 /* --------------------------------------------------- cards and panels */
 .card, .sb, .float, .slip, .track li, .acc details, .rights, .fl-total, .win, .vis-pile {
   transition: translate 0.45s var(--out), scale 0.45s var(--out), box-shadow 0.45s var(--out), background-color 0.3s, border-color 0.3s; }
-.rv.card, .rv.sb { transition: opacity 0.9s var(--out), transform 0.9s var(--out), filter 0.9s var(--out), translate 0.45s var(--out), box-shadow 0.45s var(--out), background-color 0.3s; }
 .card:hover, .sb:hover, .rights:hover { translate: 0 -6px; box-shadow: 0 26px 50px -22px rgba(0, 0, 0, 0.28); }
 .steps li.card:hover { translate: 10px 0; box-shadow: none; }
 .slip:hover { translate: 0 -4px; }
@@ -143,7 +137,6 @@
 /* ------------------------------------------------------- reduce motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; transition-delay: 0s !important; }
-  .rv { filter: none; transform: none; }
   .progress { display: none; }
 }
 
