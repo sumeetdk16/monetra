@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="mint">
+<html lang="en" data-theme="minimal">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -10,12 +10,12 @@
   <link rel="icon" href="../icons/icon32.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" />
   <link rel="stylesheet" href="../src/shared/ui.css" />
   <link rel="stylesheet" href="../src/app/app.css" />
   <link rel="stylesheet" href="site.css" />
   <link rel="stylesheet" href="theme.css" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#fbfbfa" />
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -43,17 +43,26 @@
   <main id="main">
     <!-- --------------------------------------------------------------- hero -->
     <section class="hero" id="top">
-      <canvas class="hero-bg" aria-hidden="true" data-velaris data-bg="#f6fbf8" data-colors="#a7f3d0,#6ee7b7,#d1fae5,#ecfdf5" data-speed="2" data-grain="0.3"></canvas>
       <div class="hero-copy">
         <p class="eyebrow">Free Chrome extension · Expense Intelligence</p>
-        <h1 class="display">Your Money.<br /><span class="ul">Your Mantra.</span></h1>
-        <p class="hero-lede">Monetra brings your orders from Swiggy, Zomato, Zepto, Amazon, Flipkart and more into one place, then shows where your money goes: by app, by kind of spending and by day. It all stays in your own browser.</p>
-        <div class="row hero-cta">
-          <a class="btn primary lg" href="#get" data-cta>Add Monetra to Chrome</a>
+        <h1 class="display">Your Money.<br /><em class="mark">Your Mantra.</em></h1>
+        <div class="hero-row">
+          <p class="hero-lede">Your orders from Swiggy, Zomato, Zepto, Amazon, Flipkart and more, in one calm dashboard. It never leaves your browser.</p>
+          <div class="hero-act">
+            <div class="row hero-cta">
+              <a class="btn primary lg" href="#get" data-cta>Add Monetra to Chrome <span class="arr" aria-hidden="true">&rarr;</span></a>
+            </div>
+            <ul class="ticks">
+              <li>Read-only</li><li>No password or OTP</li><li>No ads or trackers</li>
+            </ul>
+          </div>
         </div>
-        <ul class="ticks">
-          <li>Read-only</li><li>No password or OTP</li><li>No ads or trackers</li>
-        </ul>
+        <svg class="badge" viewBox="0 0 200 200" aria-hidden="true">
+          <defs><path id="badge-ring" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0" /></defs>
+          <circle cx="100" cy="100" r="98" />
+          <g class="spin"><text><textPath href="#badge-ring">FREE &#183; READ-ONLY &#183; PRIVATE &#183; NO SIGN-UP &#183; </textPath></text></g>
+          <text class="cur" x="100" y="124" text-anchor="middle">&#8377;</text>
+        </svg>
       </div>
 
       <div class="scene" aria-live="polite">
@@ -72,6 +81,9 @@
         </div>
       </div>
     </section>
+
+    <!-- ------------------------------------------------------------ ribbon -->
+    <div class="ribbon" aria-hidden="true"><div class="ribbon-track"><span>Swiggy</span><i></i><span>Zomato</span><i></i><span>Zepto</span><i></i><span>Amazon</span><i></i><span>Flipkart</span><i></i><span>Blinkit</span><i></i><span>Instamart</span><i></i><span>JioMart</span><i></i><span>Myntra</span><i></i><span>Swiggy</span><i></i><span>Zomato</span><i></i><span>Zepto</span><i></i><span>Amazon</span><i></i><span>Flipkart</span><i></i><span>Blinkit</span><i></i><span>Instamart</span><i></i><span>JioMart</span><i></i><span>Myntra</span><i></i></div></div>
 
     <!-- ------------------------------------------------------------ ticker -->
     <section class="works" aria-label="Works with">
@@ -193,8 +205,8 @@
 
   <!-- ------------------------------------------------------------ close -->
   <section class="close" id="get">
-    <p class="spot display">Track smart. <span class="ul">Spend wise.</span></p>
-    <div class="row"><a class="btn primary lg" id="store-link" href="#get">Add Monetra to Chrome</a></div>
+    <p class="spot display">Track smart.<br /><em class="mark">Spend wise.</em></p>
+    <div class="row"><a class="btn primary lg" id="store-link" href="#get">Add Monetra to Chrome <span class="arr" aria-hidden="true">&rarr;</span></a></div>
     <p class="pair">Read-only · Stays in your browser · Not affiliated with any shopping app</p>
     <p class="fine" id="store-note">Coming soon to the Chrome Web Store. Until then, load it unpacked from the project folder.</p>
   </section>
@@ -212,7 +224,7 @@
     </div>
     <div class="footer-base">
       <p>Monetra is independent and not affiliated with Swiggy, Zomato, Amazon, Flipkart, Blinkit, Zepto, JioMart or Myntra. App names are used only to say which apps Monetra can read.</p>
-      <p>© 2026 Monetra</p>
+      <p>© 2026 Monetra<br /><span class="credit">Crowd by <a href="https://skiper-ui.com" rel="noopener">Skiper UI</a> · Illustrations by <a href="https://www.openpeeps.com" rel="noopener">Open Peeps</a></span></p>
     </div>
     <div class="crowd" aria-hidden="true"><canvas data-src="peeps.png"></canvas></div>
   </footer>
@@ -221,7 +233,6 @@
   <script type="module" src="site.js"></script>
   <script src="liquid-glass.js"></script>
   <script src="effects.js"></script>
-  <script src="velaris.js" defer></script>
   <script src="crowd.js" defer></script>
 </body>
 </html>
