@@ -4,6 +4,7 @@
 import { cpSync, rmSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { zipExtension } from './zip-extension.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'web');
@@ -23,4 +24,8 @@ for (const f of readdirSync(join(root, 'site'))) {
   if (/\.(html|js|css)$/.test(f)) s = s.replaceAll('../src/', './src/').replaceAll('../icons/', './icons/');
   writeFileSync(join(out, f), s);
 }
-console.log('web/ ready');
+// the downloadable extension: web/ for the deployed site, site/ for local preview
+const zip = zipExtension(root);
+writeFileSync(join(out, 'monetra.zip'), zip);
+writeFileSync(join(root, 'site', 'monetra.zip'), zip);
+console.log(`web/ ready (monetra.zip ${(zip.length / 1024).toFixed(0)} KB)`);
