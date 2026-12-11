@@ -41,7 +41,7 @@ export function renderOrders(root, { state, ui, rerender }) {
 
   root.innerHTML = `<div class="page">
     <header class="view-head">
-      <h1>Orders</h1>
+      <h1>Transactions</h1>
       <div class="row">
         <button class="btn" id="csv">${ICONS.download}CSV</button>
         <button class="btn" id="json">${ICONS.download}JSON</button>

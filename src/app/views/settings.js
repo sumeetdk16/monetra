@@ -88,8 +88,17 @@ async function importBackup(file) {
     const valid = list.filter((o) => o && o.uid && o.app && Number.isFinite(o.at) && Number.isFinite(o.net) && Array.isArray(o.items));
     const byApp = Object.groupBy(valid, (o) => o.app);
     let added = 0;
+    const { connections } = await store.load();
     for (const [app, orders] of Object.entries(byApp)) {
-      added += (await store.mergeOrders(app, orders)).added;
+      if (!appById(app)) continue; // not an app this version knows
+      const res = await store.mergeOrders(app, orders);
+      added += res.added;
+      // Give restored orders a card, so they show up and can be deleted.
+      // Sample data needs no access; a real app stays "not connected" until
+      // you connect it again, but keeps its orders and count.
+      const c = connections[app];
+      if (app === 'sample') await store.updateConnection(app, { connected: true, complete: true, error: null, count: res.total, lastSync: c?.lastSync || Date.now() });
+      else await store.updateConnection(app, { count: res.total, ...(c ? {} : { connected: false }) });
     }
     toast(`Restored ${num(valid.length)} orders (${num(added)} new).`);
   } catch (e) {

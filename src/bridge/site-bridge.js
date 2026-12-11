@@ -20,7 +20,11 @@
   }
 
   async function send(type) {
-    const s = await state();
+    // After the extension is reloaded or updated, this old copy of the script
+    // has no extension to talk to; stay quiet instead of throwing.
+    if (!chrome.runtime?.id) return;
+    let s;
+    try { s = await state(); } catch { return; }
     const version = chrome.runtime.getManifest().version;
     if (type === 'hello' || !s.allowed) return reply({ type: 'hello', version, allowed: s.allowed });
     // only what the charts need: no raw ids beyond the order's own

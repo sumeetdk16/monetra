@@ -89,6 +89,9 @@ async function syncApp(id, { tabId, first = false } = {}) {
   if (first) patch.connectedAt = Date.now();
   const conn = await store.updateConnection(id, patch);
 
+  // A long read (years of Amazon pages) can outlast the worker's 30 s idle
+  // timer while it waits on the tab; a cheap API call every 20 s keeps it up.
+  const keepAlive = setInterval(() => chrome.runtime.getPlatformInfo().catch(() => {}), 20 * 1000);
   let opened = null;
   try {
     let target = tabId;
@@ -113,6 +116,9 @@ async function syncApp(id, { tabId, first = false } = {}) {
     if (!result) throw new SyncError('format', 'The page did not answer. Reload it and try again.');
     if (!result.ok) throw new SyncError(result.error, result.detail);
 
+    // Disconnected while we were reading: drop what came back, keep it gone.
+    if (leaving.has(id)) return { ok: false, error: 'Disconnected.' };
+
     const list = [];
     for (const raw of result.orders) {
       try { list.push(adapter.normalize(raw)); } catch { /* skip a row we cannot read */ }
@@ -124,10 +130,12 @@ async function syncApp(id, { tabId, first = false } = {}) {
     });
     return { ok: true, added, total };
   } catch (e) {
+    if (leaving.has(id)) return { ok: false, error: 'Disconnected.' };
     const message = explain(app, e);
     await store.updateConnection(id, { syncing: false, error: message, errorCode: e.code || 'error' });
     return { ok: false, error: message };
   } finally {
+    clearInterval(keepAlive);
     running.delete(id);
     if (opened) chrome.tabs.remove(opened).catch(() => {});
   }
@@ -187,7 +195,9 @@ async function disconnect(id) {
   const app = appById(id);
   if (!app) return { ok: false };
   leaving.add(id);
-  setTimeout(() => leaving.delete(id), 3000);
+  // keep the mark while a sync of this app is still in flight (it checks it)
+  const release = () => (running.has(id) ? setTimeout(release, 1000) : leaving.delete(id));
+  setTimeout(release, 3000);
   if (app.origins.length) {
     try { await chrome.permissions.remove({ origins: app.origins }); } catch { /* already gone */ }
   }

@@ -25,8 +25,15 @@ function card(app, c) {
       actions = `<button class="btn sm" disabled>Soon</button><a class="btn link" href="#/feedback">Ask for it</a>`;
       break;
     case 'off':
-      body = `Connect to bring in your ${esc(app.name)} orders.`;
-      actions = `<button class="btn primary sm" data-act="connect">Connect</button>`;
+      // Orders can outlive access (restored from a backup, or access removed
+      // in chrome://extensions). Keep them, but let you delete them here.
+      if (c?.count) {
+        body = `${plural(c.count, 'order')} kept in this browser. Connect to keep them up to date.`;
+        actions = `<button class="btn primary sm" data-act="connect">Connect</button><button class="btn link" data-act="disconnect">Delete orders</button>`;
+      } else {
+        body = `Connect to bring in your ${esc(app.name)} orders.`;
+        actions = `<button class="btn primary sm" data-act="connect">Connect</button>`;
+      }
       break;
     case 'busy':
       body = `Reading your orders from ${esc(app.name)}…`;

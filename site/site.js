@@ -170,8 +170,13 @@ function askExtension(timeout = 900) {
 let current = null;
 // later pushes (a sync finishing while the page is open) redraw in place
 addEventListener('message', (e) => {
-  if (e.source === window && e.data?.source === 'monetra-ext' && e.data.type === 'data' && current?.mode === 'live') {
+  // (also when sharing was off and has just been switched back on)
+  if (e.source === window && e.data?.source === 'monetra-ext' && e.data.type === 'data' && current) {
     current = { mode: 'live', ...e.data };
+    draw({ animate: false });
+  } else if (e.source === window && e.data?.source === 'monetra-ext' && e.data.type === 'hello' && !e.data.allowed && current?.mode === 'live') {
+    // sharing switched off while the page is open: take your data off screen
+    current = { mode: 'off', version: e.data.version };
     draw({ animate: false });
   }
 });
@@ -307,3 +312,109 @@ if (current.mode !== 'none') {
   $$('[data-cta]').forEach((a) => { a.textContent = 'Open your spending'; a.href = '#yours'; });
 }
 draw();
+
+
+// ------------------------------------------------- closing sheet of paper
+// The sheet behind "Track smart. Spend wise." crumples while you hold it, and
+// the headline, line, button and note are painted into the sheet's texture, so
+// they crumple with it. The real elements stay in the page (transparent) for
+// screen readers, text selection and the link. three.js and the port of React
+// Bits' Paper Crumple load only when the section is about to scroll into view,
+// and the sheet is rebuilt when the box is resized.
+(function paperSheet() {
+  const stage = $('#paper'), close = $('.close');
+  if (!stage || !close || !window.IntersectionObserver) return;
+  const INSET = 24; // the sheet sits this far inside the box on every side
+
+  // paint the plain sheet, then everything the section says, at k x CSS pixels
+  function sheetImage(w, h, k) {
+    const c = document.createElement('canvas');
+    c.width = Math.round(w * k); c.height = Math.round(h * k);
+    const x = c.getContext('2d');
+    x.save();
+    x.beginPath(); x.roundRect(0, 0, c.width, c.height, c.width * 0.03); x.clip();
+    x.fillStyle = '#f6f3ec'; x.fillRect(0, 0, c.width, c.height);
+    const grain = x.getImageData(0, 0, c.width, c.height), d = grain.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const n = (Math.random() - 0.5) * 9;
+      d[i] += n; d[i + 1] += n; d[i + 2] += n;
+    }
+    x.putImageData(grain, 0, 0);
+    x.strokeStyle = 'rgba(120, 100, 70, 0.05)';
+    for (let i = 0; i < 160; i++) {
+      const px = Math.random() * c.width, py = Math.random() * c.height, a = Math.random() * 6.28, l = (8 + Math.random() * 22) * k;
+      x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke();
+    }
+    x.restore();
+
+    // the section's content, word by word, where the browser laid it out
+    const o = stage.getBoundingClientRect();
+    const ox = o.left + INSET, oy = o.top + INSET;
+    const word = (el, color) => {
+      const cs = getComputedStyle(el);
+      x.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * k}px ${cs.fontFamily}`;
+      x.letterSpacing = (parseFloat(cs.letterSpacing) || 0) * k + 'px';
+      x.fillStyle = color; x.textBaseline = 'alphabetic';
+      const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n; (n = tw.nextNode()); ) {
+        const re = /\S+/g;
+        for (let m; (m = re.exec(n.data)); ) {
+          const r = document.createRange();
+          r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+          const b = r.getBoundingClientRect();
+          x.fillText(m[0], (b.left - ox) * k, (b.top - oy) * k + x.measureText('x').fontBoundingBoxAscent);
+        }
+      }
+    };
+    const spot = close.querySelector('.spot');
+    word(spot, '#111');
+    const mint = spot.querySelector('.mint');
+    if (mint) { // lilac underline under "Spend wise."
+      const b = mint.getBoundingClientRect(), fs = parseFloat(getComputedStyle(mint).fontSize);
+      const base = (b.top - oy) + fs * 0.98; // close to the baseline
+      x.fillStyle = '#b693d4';
+      x.fillRect((b.left - ox) * k, (base + fs * 0.08) * k, b.width * k, fs * 0.09 * k);
+    }
+    word(close.querySelector('.pair'), 'rgba(17, 17, 17, 0.7)');
+    const btn = close.querySelector('.btn');
+    const bb = btn.getBoundingClientRect();
+    x.fillStyle = '#111';
+    x.beginPath(); x.roundRect((bb.left - ox) * k, (bb.top - oy) * k, bb.width * k, bb.height * k, bb.height * k / 2); x.fill();
+    word(btn, '#f6f3ec');
+    const fine = close.querySelector('.fine');
+    if (!fine.hidden) word(fine, 'rgba(17, 17, 17, 0.55)');
+    return c.toDataURL('image/png');
+  }
+
+  let mod = null, handle = null, timer = 0, lastW = 0;
+  async function build() {
+    const box = stage.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    lastW = Math.round(box.width);
+    handle?.destroy();
+    await document.fonts.ready;
+    mod ||= await import('./crumple.js');
+    const w = Math.round(box.width) - INSET * 2, h = Math.round(box.height) - INSET * 2;
+    const k = Math.min(2, 2048 / w);
+    handle = mod.mountPaperCrumple(stage, {
+      src: sheetImage(w, h, k),
+      alt: 'Track smart. Spend wise.',
+      width: w, height: h,
+      paperColor: '#ffffff', shadow: false,
+      crumpleAmount: 0.8, releaseBehavior: 'restore', dragRotation: 6, dragRadius: 120,
+      seed: 11
+    });
+    close.classList.add('on-paper');
+  }
+  const fail = () => close.classList.remove('on-paper');
+
+  new IntersectionObserver((entries, io) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    build().catch(fail);
+    new ResizeObserver(() => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { if (Math.abs(stage.clientWidth - lastW) > 8) build().catch(fail); }, 250);
+    }).observe(stage);
+  }, { rootMargin: '600px 0px' }).observe(stage);
+})();
