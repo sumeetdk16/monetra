@@ -55,8 +55,12 @@ $$('main section[id]').forEach((s) => navObserver.observe(s));
 
 // ------------------------------------------------------- icons, ticker
 $$('[data-icon]').forEach((el) => { el.innerHTML = ICONS[el.dataset.icon] || ''; });
-const tile = (a, size = '') => `<span class="tile ${size}" style="--c:${a.color}" aria-hidden="true">${esc(a.mono)}</span>`;
-const strip = [APPS[0], { name: 'Instamart', mono: 'I', color: '#5ac85a' }, ...APPS.slice(1)]
+// Real app logos live in site/logos (website only; the extension ships none).
+const LOGOS = new Set(['swiggy', 'instamart', 'zomato', 'amazon', 'flipkart', 'blinkit', 'zepto', 'jiomart', 'myntra']);
+const tile = (a, size = '') => LOGOS.has(a.id)
+  ? `<span class="tile logo ${size}" aria-hidden="true"><img src="logos/${a.id}.png" alt="" width="128" height="128" loading="lazy" decoding="async" /></span>`
+  : `<span class="tile ${size}" style="--c:${a.color}" aria-hidden="true">${esc(a.mono)}</span>`;
+const strip = [APPS[0], { id: 'instamart', name: 'Instamart', mono: 'I', color: '#5ac85a' }, ...APPS.slice(1)]
   .map((a) => `<li>${tile(a)}<span>${esc(a.name)}</span></li>`).join('');
 $('#apps').innerHTML = strip + strip.replace(/<li>/g, '<li aria-hidden="true">');
 $('#win-rail').innerHTML = ['pocket', 'orders', 'connections', 'settings'].map((k, i) => `<span class="${i ? '' : 'on'}">${ICONS[k]}</span>`).join('');

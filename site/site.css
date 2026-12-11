@@ -462,3 +462,14 @@ html[data-theme="dark"] .close { background: #1e1f21; }
 .hero .eyebrow .dot { background: #c7f464; box-shadow: 0 0 0 4px rgba(199, 244, 100, 0.25); }
 .hero .btn.primary, .hero .btn.primary:hover:not(:disabled) { background: #fff; color: #0d1b0f; }
 .hero .btn:not(.primary) { color: #fff; text-decoration-color: #fff; }
+
+/* real company logos replace the letter tiles */
+.tile.logo { background: #fff; padding: 0; overflow: hidden; box-shadow: 0 0 0 1px rgba(23, 24, 26, 0.08); text-shadow: none; }
+.tile.logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.track .tile.logo { width: 38px; height: 38px; border-radius: 12px; }
+
+/* ---- minimal hero: one soft green gradient, no effects ---- */
+.hero-bg { background: linear-gradient(165deg, #2f6b35 0%, #17391d 55%, #0d1b0f 100%); }
+.hero .float, .hero .glare { display: none; }
+.hero .tilt { transform: none; }
+.hero .win { box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.55); }
