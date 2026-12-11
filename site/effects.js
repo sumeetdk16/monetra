@@ -1,20 +1,9 @@
-// The Slipstream effects, wired the way that site wires them: a pointer trail
-// on fine pointers, liquid glass on desktop, and the pill bar's scrolled state.
+// The Slipstream effects, wired the way that site wires them: liquid glass on desktop, and the pill bar's scrolled state.
 // Each one is progressive — without its module or under reduced motion the
 // page is the same solid panels.
 (function () {
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-  if (typeof glowCursor === 'function' && fine && !calm) {
-    glowCursor(document.body, {
-      color: '#e6e6e6', secondaryColor: '#a3a3a3', trailLength: 32, trailWidth: 2,
-      trailTaper: 0.8, followSpeed: 0.16, glowIntensity: 1.9, glowSpread: 0.7,
-      hotspot: 0.65, brightness: 1.25, opacity: 1, pulseSpeed: 1.1, noiseStrength: 0.035,
-      idleFade: true, idleTimeout: 700, fadeDuration: 900, maxDevicePixelRatio: 1,
-      enabled: true, blendMode: 'normal'
-    });
-  }
 
   // SVG refraction repaints every scroll frame, so phones get solid panels.
   if (typeof liquidGlass === 'function' && fine && innerWidth > 960) {

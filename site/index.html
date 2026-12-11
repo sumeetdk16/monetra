@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="mint">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -10,12 +10,12 @@
   <link rel="icon" href="../icons/icon32.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" />
   <link rel="stylesheet" href="../src/shared/ui.css" />
   <link rel="stylesheet" href="../src/app/app.css" />
   <link rel="stylesheet" href="site.css" />
   <link rel="stylesheet" href="theme.css" />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#ffffff" />
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -43,6 +43,7 @@
   <main id="main">
     <!-- --------------------------------------------------------------- hero -->
     <section class="hero" id="top">
+      <canvas class="hero-bg" aria-hidden="true" data-velaris data-bg="#f6fbf8" data-colors="#a7f3d0,#6ee7b7,#d1fae5,#ecfdf5" data-speed="2" data-grain="0.3"></canvas>
       <div class="hero-copy">
         <p class="eyebrow">Free Chrome extension · Expense Intelligence</p>
         <h1 class="display">Your Money.<br /><span class="ul">Your Mantra.</span></h1>
@@ -213,13 +214,14 @@
       <p>Monetra is independent and not affiliated with Swiggy, Zomato, Amazon, Flipkart, Blinkit, Zepto, JioMart or Myntra. App names are used only to say which apps Monetra can read.</p>
       <p>© 2026 Monetra</p>
     </div>
+    <div class="crowd" aria-hidden="true"><canvas data-src="peeps.png"></canvas></div>
   </footer>
 
   <div class="tip" id="tip" role="tooltip"></div>
   <script type="module" src="site.js"></script>
   <script src="liquid-glass.js"></script>
-  <script src="background-paths.js" data-mount></script>
-  <script src="glow-cursor.js"></script>
   <script src="effects.js"></script>
+  <script src="velaris.js" defer></script>
+  <script src="crowd.js" defer></script>
 </body>
 </html>

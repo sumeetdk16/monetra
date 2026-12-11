@@ -159,7 +159,7 @@ function flowSvg(rows, H) {
     const y = (i + 0.5) * (H / rows.length);
     const d = `M${x0},${y} C${x0 + 460},${y} ${x1 - 420},${cy} ${x1},${cy}`;
     return `<path class="fl-line" d="${d}" stroke="url(#fg${i})"/><path class="fl-run" d="${d}" style="animation-delay:${-i * 0.7}s"/>
-      <linearGradient id="fg${i}" gradientUnits="userSpaceOnUse" x1="${x0}" x2="${x1}" y1="0" y2="0"><stop offset="0" stop-color="${r.color}"/><stop offset="1" stop-color="rgba(255,255,255,.5)"/></linearGradient>`;
+      <linearGradient id="fg${i}" gradientUnits="userSpaceOnUse" x1="${x0}" x2="${x1}" y1="0" y2="0"><stop offset="0" stop-color="${r.color}"/><stop offset="1" stop-color="#0b5d43"/></linearGradient>`;
   }).join('');
   return `<svg class="fl-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${paths}</svg>`;
 }

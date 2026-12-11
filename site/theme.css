@@ -1,76 +1,94 @@
-/* Slipstream's look on Monetra's layout: pitch black, a grey scale for
-   structure, white as the one thing that acts, Outfit with JetBrains Mono for
-   data, and flowing background paths behind everything. Loaded last so it only re-tokens
-   what ui.css, app.css and site.css already draw. Dark only, like Slipstream. */
+/* Monetra, minimal and green: a white page that turns softly mint as it goes
+   down, deep forest green for text and for everything that acts (buttons,
+   the product window's rail, the total card, the closing band), and mint
+   only as a highlight. Loaded last so it only re-tokens what ui.css,
+   app.css and site.css already draw. */
 
-html[data-theme="dark"] {
-  --black: #000000; --surface: #0b0b0b; --raised: #161616;
-  --hair: #242424; --hair-hi: #383838;
-  --text: #f5f5f5; --dim: #a3a3a3; --faint: #7a7a7a;
-  --accent: #ffffff; --on-accent: #000000; --accent-ink: #ffffff;
-  --accent-soft: rgba(255, 255, 255, 0.08); --accent-glow: rgba(255, 255, 255, 0.18);
-  --hl: #3b82f6; --paper: #f2f2f2;
-  --danger: #e5484d; --danger-dim: #ff9ea1;
-  /* the SpendMap ramp, in grey */
-  --heat-0: #161616; --heat-1: #2c2c2c; --heat-2: #5a5a5a; --heat-3: #a3a3a3; --heat-4: #ffffff;
-  --glow-a: #0b0b0b; --glow-b: #0b0b0b; --glow-c: #0b0b0b;
-  --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.5);
-  --shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+html[data-theme="mint"] {
+  --black: #f6fbf8;   /* the page ground, under the gradient */
+  --surface: #ffffff; --raised: #eef7f2;
+  --hair: #dcebe3; --hair-hi: #c2dccd;
+  --text: #0e2a1f; --dim: #45604f; --faint: #708a7c;
+  --accent: #0b5d43; --on-accent: #ffffff; --accent-ink: #0b5d43;
+  --accent-soft: rgba(16, 185, 129, 0.12); --accent-glow: rgba(16, 185, 129, 0.3);
+  --hl: #6ee7b7;      /* the underline under headline phrases */
+  --forest: #0a3326;  /* the dark band, the rail and the dark cards */
+  --paper: #0a3326;
+  --danger: #dc2626; --danger-dim: #b91c1c;
+  /* the SpendMap ramp, in green */
+  --heat-0: #e8f2ec; --heat-1: #bbecd5; --heat-2: #6fd3a8; --heat-3: #1fa775; --heat-4: #046c4b;
+  --shadow-sm: 0 1px 2px rgba(14, 42, 31, 0.04), 0 8px 20px -12px rgba(14, 42, 31, 0.16);
+  --shadow: 0 2px 6px rgba(14, 42, 31, 0.05), 0 28px 60px -28px rgba(14, 42, 31, 0.28);
   --ui: "Outfit", "Helvetica Neue", Helvetica, system-ui, sans-serif;
   --display: "Outfit", "Helvetica Neue", Helvetica, system-ui, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --r-flat: 2px; --r: 6px; --r-lg: 10px; --r-band: 14px;
-  color-scheme: dark;
+  --mono: "Outfit", system-ui, sans-serif;
+  color-scheme: light;
 }
 
-/* html carries the black; the background paths (z-index -1) sit between it
-   and the page, and give the glass something to bend. */
-html { background: #000; }
-body { background: transparent; font-family: var(--ui); -webkit-font-smoothing: antialiased; }
+/* white at the top, mint by the bottom, with two soft green glows. On html,
+   so it spans the whole document and nothing shows through around it. */
+html {
+  background:
+    radial-gradient(900px 600px at 8% 0, rgba(110, 231, 183, 0.26), transparent 70%),
+    radial-gradient(800px 700px at 100% 900px, rgba(187, 247, 208, 0.35), transparent 70%),
+    linear-gradient(180deg, #ffffff 0%, #f5fcf8 30%, #e9f8f0 65%, #dcf3e6 100%);
+  background-color: #ffffff;
+}
+body { background: transparent; color: var(--text); font-family: var(--ui); -webkit-font-smoothing: antialiased; }
+::selection { background: #a7f3d0; color: var(--text); }
 
-/* Background Paths (21st.dev / Kokonut UI), drawn by background-paths.js:
-   white hairlines on black, a little shade behind the hero copy so it reads. */
-.bg-paths { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
-::selection { background: #fff; color: #000; }
-::-webkit-scrollbar { width: 12px; }
-::-webkit-scrollbar-thumb { background: var(--hair); border: 4px solid #000; border-radius: 99px; }
+.wc-num, .ringnum b, .slip .am b { font-variant-numeric: tabular-nums; letter-spacing: -0.04em; }
+.display { letter-spacing: -0.045em; }
+.brand .name, .footer-brand .name { font-weight: 800; letter-spacing: -0.01em; text-transform: none; }
+.kicker { color: var(--accent-ink); }
 
-.mono, .wc-num, .ringnum b, .slip .am b, .tabular { font-family: var(--mono); letter-spacing: -0.04em; }
-.display { letter-spacing: -0.04em; }
-.brand .name, .footer-brand .name { letter-spacing: 0.04em; text-transform: none; font-weight: 800; }
+/* soft, lifted white cards */
+.win, .acc details, .slip, .float, .fl-total, .track li, .sheet { box-shadow: var(--shadow-sm); }
+.win { box-shadow: var(--shadow); }
+.win-rail { background: var(--forest); border-right: 0; }
+.win-rail span { background: rgba(236, 253, 245, 0.18); }
+.win-rail span.on { background: #6ee7b7; }
+.win-bar { background: #eef7f2; }
+.trust li, .eyebrow { background: #ffffff; color: var(--accent-ink); border: 1px solid var(--hair); }
+.trust li { background: var(--accent-soft); border-color: transparent; }
+.acc summary::after { background: var(--accent-soft); color: var(--accent-ink); }
+.acc details[open] summary::after { background: var(--accent); color: #fff; }
+.ticks li::before { background: var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23047857' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 11px no-repeat; }
+.btn.primary { background: var(--forest); border-color: var(--forest); }
+.btn.primary:hover:not(:disabled) { background: #0f4d38; box-shadow: 0 10px 24px -8px rgba(10, 51, 38, 0.45); }
+.mind .root { background: var(--forest); }
+.mind path:not(.tail) { stroke-width: 2.5; }
+.line .trend { stroke: #0f7a55; }
+.line-dot { border-color: var(--accent); }
 
-/* flat, hairline surfaces instead of soft shadowed cards */
-.win, .slip, .float, .acc details, .sheet, .track li { box-shadow: none; }
-.trust li, .acc summary::after, .eyebrow { background: rgba(255, 255, 255, 0.06); color: #fff; box-shadow: none; border: 1px solid var(--hair); }
-.ticks li::before { background: rgba(255, 255, 255, 0.1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 11px no-repeat; }
-.glare { mix-blend-mode: overlay; opacity: 0.35; }
-.win { box-shadow: 0 40px 90px -30px rgba(255, 255, 255, 0.08); }
+/* the flow's total, the dark card everything runs into */
+.fl-total, .fl-total.glass { background: linear-gradient(160deg, #0f4d38, var(--forest) 70%); color: #ecfdf5; border: 0; }
+.fl-total small { color: #a7d7c2; }
+.fl-run { stroke: #6ee7b7; }
 
-/* the closing band is the one light field on the page */
-.close { background: var(--paper); color: #000; }
-.close .btn.primary { background: #000; color: #fff; }
+/* the step you are reading fills in dark green */
+.steps li.on .sn { color: var(--forest); -webkit-text-stroke-color: var(--forest); }
+
+/* the closing band, the darkest field on the page */
+.close { background: linear-gradient(160deg, #0f4d38, var(--forest) 60%); color: #ecfdf5; }
+.close .btn.primary { background: #6ee7b7; color: var(--forest); }
+.close .btn.primary:hover:not(:disabled) { background: #a7f3d0; }
 
 /* ------------------------------------------------------------- glass */
-/* liquid-glass.js sets the refraction; the tint, specular edge and rim are
-   here, monochrome, white at single-digit alpha. */
+/* liquid-glass.js sets the refraction; the tint, edge and rim are here:
+   white, mostly opaque, with a faint green rim. */
 .glass {
   position: relative;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.022) 46%, rgba(255, 255, 255, 0.05)),
-    rgba(11, 11, 11, 0.5);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.055),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.05), 0 16px 40px rgba(0, 0, 0, 0.55);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.7));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(16, 185, 129, 0.12), var(--shadow-sm);
   border: 0;
 }
-.glass.lg-fallback { background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)), rgba(11, 11, 11, 0.72); }
-/* .float and .pill are positioned by their own rules; glass must not undo that */
+.win.glass { box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(16, 185, 129, 0.14), var(--shadow); }
+.glass.lg-fallback { background: rgba(255, 255, 255, 0.88); }
+/* .float, .slip and .pill are positioned by their own rules; glass must not undo that */
 .float.glass, .slip.glass { position: absolute; }
 .slip.glass { border-top: 4px solid var(--c); }
 .pillbar .pill.glass { position: relative; }
-.acc details.glass { border: 0; }
-.acc details[open] summary::after { background: #fff; color: #000; border-color: #fff; }
-.fl-total.glass { border: 0; }
 @media (prefers-reduced-transparency: reduce) {
-  .glass { background: var(--surface); box-shadow: none; border: 1px solid var(--hair); backdrop-filter: none !important; }
+  .glass { background: var(--surface); backdrop-filter: none !important; }
 }
