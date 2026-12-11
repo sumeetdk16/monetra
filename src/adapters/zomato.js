@@ -32,6 +32,10 @@ export async function inPage({ knownIds = [], maxPages = 60 } = {}) {
 
     const section = json?.sections?.SECTION_USER_ORDER_HISTORY;
     if (!section) return page === 1 ? { ok: false, error: 'signin' } : { ok: true, orders: out };
+    // Signed out, this route still answers 200 with an empty history, the same
+    // as an account with no orders. On a first read, say so instead of
+    // reporting a clean sync of nothing.
+    if (page === 1 && !known.size && !Number(section.count)) return { ok: false, error: 'empty' };
     totalPages = Number(section.totalPages) || 1;
     const ids = (section.entities || []).flatMap((e) => e.entity_ids || []);
     const entities = json?.entities?.ORDER || {};

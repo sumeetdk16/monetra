@@ -144,6 +144,7 @@ async function syncApp(id, { tabId, first = false } = {}) {
 function explain(app, e) {
   switch (e.code) {
     case 'signin': return `Sign in to ${app.name} in this browser, then sync again.`;
+    case 'empty': return `${app.name} shows no orders here. If you have ordered before, sign in to ${app.name} in this browser, then sync again.`;
     case 'timeout': return `${app.name} took too long to load. Try again.`;
     case 'network': return `Could not reach ${app.name}. Check your connection.`;
     case 'http': return `${app.name} refused the request (${e.message}). It may have changed; try again later.`;
