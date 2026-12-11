@@ -170,7 +170,7 @@ main { counter-reset: sec; }
 .sec .kicker { counter-increment: sec; display: inline-flex; align-items: center; gap: 12px; color: var(--ink); }
 .sec .kicker::before { content: counter(sec, decimal-leading-zero); display: inline-grid; place-items: center; min-width: 34px; height: 22px; padding: 0 6px; border-radius: 4px; background: var(--ink); color: var(--pop); font: 500 11px var(--mono); letter-spacing: 0.04em; }
 .sect-head h2 { font-size: clamp(52px, 7.4vw, 124px); line-height: 0.92; }
-.show .copy h3 { font-size: clamp(40px, 4.6vw, 72px); line-height: 0.96; }
+.show .copy h3 { font-size: clamp(30px, 3.2vw, 50px); line-height: 0.96; }
 
 /* main buttons: lime, ink outline, a hard shadow that you press into */
 .btn.primary.lg { background: var(--pop); border: 2px solid var(--ink); color: var(--ink); font-weight: 600; box-shadow: 4px 4px 0 var(--ink); transition: transform 0.12s, box-shadow 0.12s, background 0.12s; }

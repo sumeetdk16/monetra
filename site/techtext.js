@@ -166,7 +166,7 @@ function techText(container, opts) {
       let m = probe.measureText(s.text);
       const fit = Math.min(
         1,
-        (width * (s.align === 'left' ? 0.98 : 0.9)) / Math.max(m.actualBoundingBoxLeft + m.actualBoundingBoxRight, 1),
+        (s.align === 'left' ? width - 16 - 22 : width * 0.9) / Math.max(m.actualBoundingBoxLeft + m.actualBoundingBoxRight, 1),
         (height * 0.66) / Math.max(m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, 1)
       );
       const size = s.fontSize * fit;
@@ -174,7 +174,7 @@ function techText(container, opts) {
       m = probe.measureText(s.text);
       const inkWidth = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
       const inkHeight = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
-      const margin = s.align === 'left' ? 2 : width * 0.05;
+      const margin = s.align === 'left' ? 16 : width * 0.05;
       const start =
         s.align === 'left' ? margin : s.align === 'right' ? width - margin - inkWidth : (width - inkWidth) / 2;
       const x = start + m.actualBoundingBoxLeft;
@@ -451,8 +451,8 @@ function techText(container, opts) {
 
     const drawLines = (s, view, accent, alpha, growth) => {
       const pad = Math.max(12, view.size * 0.12);
-      const x1 = Math.round(view.left - pad);
-      const x2 = Math.round(view.right + pad);
+      const x1 = Math.max(3, Math.round(view.left - pad));
+      const x2 = Math.min(width - 3, Math.round(view.right + pad));
       const room = width - x2 > x1;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.strokeStyle = accent;
@@ -942,7 +942,7 @@ window.techText = techText;
     el.classList.add('tt-on');
     techText(el, {
       text: text, fontSize: size, fontWeight: 500, letterSpacing: -0.05, align: 'left', lineStyle: 'solid',
-      strokeWidth: 1.5, specks: 15, speed: 1, reach: 200,
+      strokeWidth: 1.25, specks: 0, labels: false, accentColor: '#ffffff', speed: 1, reach: 170,
       bounce: 0.2, intro: 'metrics', introDuration: 2, group: group, groupIndex: i
     });
   });
