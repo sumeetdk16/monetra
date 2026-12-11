@@ -1,19 +1,18 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Privacy policy · Monetra</title>
   <link rel="icon" href="../icons/icon32.png" />
-  <script>
-    try {
-      const t = localStorage.getItem('monetra-site-theme');
-      document.documentElement.dataset.theme = t === 'light' || t === 'dark' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    } catch {}
-  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" />
   <link rel="stylesheet" href="../src/shared/ui.css" />
   <link rel="stylesheet" href="../src/app/app.css" />
   <link rel="stylesheet" href="site.css" />
+  <link rel="stylesheet" href="theme.css" />
+  <meta name="theme-color" content="#000000" />
   <style>
     .policy { max-width: 760px; margin: 0 auto; padding: 130px 24px 72px; }
     .policy h1 { font: 800 clamp(36px, 5vw, 56px)/1 var(--display); letter-spacing: -0.04em; margin: 16px 0 10px; }
@@ -73,5 +72,9 @@
     <h2>Independence</h2>
     <p>Monetra is not affiliated with, endorsed by or connected to any of the apps it reads.</p>
   </main>
+  <script src="liquid-glass.js"></script>
+  <script src="background-paths.js" data-mount></script>
+  <script src="glow-cursor.js"></script>
+  <script src="effects.js"></script>
 </body>
 </html>
