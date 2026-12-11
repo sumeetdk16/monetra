@@ -154,3 +154,29 @@
 html .hero .eyebrow { padding: 6px 13px !important; font-size: 11.5px !important; letter-spacing: 0.07em !important; gap: 8px !important; }
 html .hero .eyebrow .dot { width: 7px !important; height: 7px !important; }
 html .hero .eyebrow { margin-bottom: 46px; }
+
+
+/* order slips: perforated stamp paper as the card background (9-slice so the scallops stay crisp at any size) */
+.slip, html[data-theme="dark"] .slip, html[data-theme="light"] .slip {
+  --surface: #f4f4f2; --text: #17181a; --dim: #4a4d52; --faint: #75787e; --ink: #17181a; --hair-hi: rgba(23, 24, 26, 0.32);
+  background: transparent; color: #17181a; border: 0; border-radius: 0; box-shadow: none;
+  padding: 26px 30px; isolation: isolate;
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.35)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+}
+.slip::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  border: 16px solid transparent; border-image: url("stamp.png") 49 fill / 16px round;
+}
+.slip header b, .slip .am b { color: #17181a; }
+
+/* icons sit beside their titles, not above them */
+.show .copy { display: grid; grid-template-columns: auto 1fr; column-gap: 16px; align-items: center; align-content: start; }
+.show .copy .feat-ic { width: 44px; height: 44px; border-radius: 14px; }
+.show .copy h3 { margin: 0; }
+.show .copy p { grid-column: 1 / -1; margin-top: 14px; }
+.sb { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; align-content: start; }
+.sb h3 { margin: 0; }
+.sb p { grid-column: 1 / -1; margin-top: 14px; }
+.also li { grid-template-columns: auto 1fr; column-gap: 12px; row-gap: 10px; align-items: center; }
+.also .n { margin-bottom: 0; }
+.also li > span:last-child { grid-column: 1 / -1; }

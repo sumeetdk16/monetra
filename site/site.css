@@ -765,10 +765,10 @@ h1, h2, h3, .display { text-wrap: balance; font-optical-sizing: auto; }
 /* ---- hero type pass: looser tracking so letters stop touching, quieter second line, no underline slab ---- */
 .hero h1 { font-weight: 600; letter-spacing: -0.028em; line-height: 1.02; margin-bottom: 24px; }
 .hero .display .mint {
-  color: color-mix(in srgb, var(--text) 58%, transparent);
+  color: var(--text);
   text-decoration: none; animation: none;
 }
-.hero-lede { font-weight: 400; line-height: 1.5; letter-spacing: 0; max-width: 38ch; color: color-mix(in srgb, var(--text) 84%, transparent); }
+.hero-lede { font-weight: 400; line-height: 1.5; letter-spacing: 0; max-width: 38ch; color: var(--text); }
 .hero-cta { align-items: center; gap: 28px; }
 .hero-cta .btn:not(.primary) {
   padding-inline: 0; font-weight: 500; text-decoration: none; color: var(--text);
