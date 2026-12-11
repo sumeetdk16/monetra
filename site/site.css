@@ -135,8 +135,9 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 .slip.s1 { transform: rotate(-2deg); z-index: 3; }
 .slip.s2 { transform: rotate(4deg) translate(10px, 6px); z-index: 2; }
 .slip.s3 { transform: rotate(-7deg) translate(-12px, 12px); z-index: 1; }
-.pile:hover .slip.s2 { transform: rotate(7deg) translate(26px, 4px); }
-.pile:hover .slip.s3 { transform: rotate(-10deg) translate(-28px, 10px); }
+.slip .food { width: 44px; height: 44px; border-radius: 14px; object-fit: cover; flex: none; box-shadow: 0 0 0 1px rgba(23, 24, 26, 0.08); }
+.pile:not([aria-pressed="true"]):hover .slip { translate: var(--px, 0) var(--py, 0); rotate: var(--pr, 0deg); z-index: 5; }
+.slip { transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.25, 1.15), translate 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.25), rotate 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.25); }
 .pile[aria-pressed="true"] .slip.s1 { transform: translate(0, 118px) rotate(1deg); }
 .pile[aria-pressed="true"] .slip.s2 { transform: translate(0, -2px) rotate(-1.5deg); }
 .pile[aria-pressed="true"] .slip.s3 { transform: translate(0, -122px) rotate(2deg); }
@@ -317,7 +318,7 @@ main { max-width: 1160px; }
 .close .spot .mint { color: var(--black); }
 .hero h1 { font-size: clamp(48px, 6vw, 88px); line-height: 0.98; }
 .sect-head h2, .privacy-sec h2 { font-size: clamp(34px, 4.6vw, 62px); }
-.show .copy h3 { font-weight: 500; letter-spacing: -0.04em; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.05; }
+.show .copy h3 { font-weight: 700; letter-spacing: -0.04em; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.05; }
 .steps h3, .sb h3 { font-weight: 800; }
 .sb h3 { font-size: 24px; }
 .footer-brand .name { font: 800 21px/1 var(--ui); letter-spacing: -0.02em; text-transform: none; }

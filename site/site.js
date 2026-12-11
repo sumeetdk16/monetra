@@ -256,11 +256,16 @@ function draw({ animate = true } = {}) {
 
   // ---- the pile: three most recent orders
   const recent = all.filter((o) => !isVoid(o)).sort((a, b) => b.at - a.at).slice(0, 3);
+  const FOODS = [
+    [/biryani/i, 'biryani'], [/roll/i, 'roll'], [/dosa|idli|pongal/i, 'dosa'], [/momo|thukpa/i, 'momos'],
+    [/coffee|pantry/i, 'coffee'], [/bowl|salad|juice/i, 'bowl'], [/paneer|thali|masala|eats/i, 'paneer'], [/jamun|meetha|sweet/i, 'jamun'],
+  ];
+  const foodOf = (o, items) => { const hay = `${o.store} ${items}`; const f = FOODS.find(([re]) => re.test(hay)); return f && f[1]; };
   $('#pile').innerHTML = recent.map((o, i) => {
     const app = appById(o.app);
     const items = o.items.map((it) => (it.qty > 1 ? `${it.qty}× ${it.name}` : it.name)).join(', ') || o.store;
     return `<span class="slip s${i + 1}">
-      <header>${app ? (app.sample ? '<span class="tile sm sample"></span>' : tile(app, 'sm')) : ''}<b>${esc(o.store)}</b><small>${date(o.at)}</small></header>
+      <header>${foodOf(o, items) ? `<img class="food" src="food/${foodOf(o, items)}.jpg" alt="" width="44" height="44" loading="lazy" />` : app ? (app.sample ? '<span class="tile sm sample"></span>' : tile(app, 'sm')) : ''}<b>${esc(o.store)}</b><small>${date(o.at)}</small></header>
       <span class="it">${esc(items)}</span>
       <span class="am"><span class="faint small">${esc(o.payment)}</span><b>${inr(o.net)}</b></span>
     </span>`;
@@ -323,6 +328,18 @@ function draw({ animate = true } = {}) {
       </section>
     </div>`;
 }
+
+// hovering the pile pops every card open, each in its own random direction
+$('#pile').addEventListener('pointerenter', () => {
+  const base = Math.random() * Math.PI * 2;
+  const order = [0, 1, 2].sort(() => Math.random() - 0.5);
+  $$('#pile .slip').forEach((slip, i) => {
+    const a = base + (order[i] * Math.PI * 2) / 3 + (Math.random() - 0.5) * 0.5, d = 0.85 + Math.random() * 0.35;
+    slip.style.setProperty('--px', `${Math.round(Math.cos(a) * 130 * d)}px`);
+    slip.style.setProperty('--py', `${Math.round(Math.sin(a) * 105 * d)}px`);
+    slip.style.setProperty('--pr', `${Math.round((Math.random() - 0.5) * 18)}deg`);
+  });
+});
 
 // the pile fans out on tap
 $('#pile').addEventListener('click', (e) => {
