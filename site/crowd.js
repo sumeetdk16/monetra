@@ -141,5 +141,5 @@
       }, 120);
     });
   };
-  img.src = canvas.dataset.src || 'peeps.png';
+  img.src = canvas.dataset.src || 'img/peeps.png';
 })();
