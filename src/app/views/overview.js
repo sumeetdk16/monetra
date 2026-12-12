@@ -8,7 +8,7 @@ import { categoryOf, appById } from '../../shared/apps.js';
 import { CATEGORY_GLYPHS, ICONS } from '../../shared/icons.js';
 import { PAYMENTS } from '../../shared/orders.js';
 import { heatmap, bars, donut, line, flowMap } from '../charts.js';
-import { emptyState, wireSample } from '../ui.js';
+import { emptyState, wireSample, appTile, orderTile } from '../ui.js';
 
 const PAY_COLORS = { UPI: 'var(--accent)', Card: 'var(--text)', Wallet: 'var(--fashion)', 'Cash / COD': 'var(--food)', 'Net banking': 'var(--shopping)', Other: 'var(--faint)' };
 
@@ -88,7 +88,7 @@ function flowView(list, sum) {
 
   const storeRows = stores.map((st) => {
     const o = list.find((x) => x.store === st.key);
-    return `<li class="store-row"><span class="dotline" style="--c:${categoryOf(o?.category).color}"></span>
+    return `<li class="store-row">${o ? orderTile(o) : `<span class="dotline" style="--c:${categoryOf(o?.category).color}"></span>`}
       <span class="grow">${esc(st.key)}</span><span class="amt">${inrShort(st.net)}</span></li>`;
   }).join('');
 
@@ -100,7 +100,7 @@ function flowView(list, sum) {
       </div>
       <div class="stat-tile"><span class="cap">Orders</span><b>${num(sum.orders)}</b></div>
       <div class="stat-tile"><span class="cap">Apps</span><b>${num(sum.apps)}</b>
-        <span class="tiles-apps">${apps.map((a) => appById(a.key)?.name).filter(Boolean).map(esc).join(' · ')}</span></div>
+        <span class="tiles-apps">${apps.filter((a) => appById(a.key)).map((a) => appTile(a.key, 'sm', { tip: true })).join('')}</span></div>
     </div>
     <div class="flow-grid">
       <section class="card map-card">

@@ -57,12 +57,27 @@ export function stamp() {
 }
 
 // ------------------------------------------------------------------ tiles
-export function appTile(id, size = '') {
+/**
+ * The app's real logo (icons/logos), or its monogram if it has none.
+ * `logo` overrides which logo, e.g. Instamart for a Swiggy grocery order.
+ * `tip` adds the app's name as a hover label.
+ */
+export function appTile(id, size = '', { logo, tip = false } = {}) {
   const app = appById(id);
   if (!app) return '';
-  if (app.sample) return `<span class="tile ${size} sample" aria-hidden="true"></span>`;
-  if (app.logo) return `<span class="tile logo ${size}" aria-hidden="true"><img src="../../icons/logos/${app.logo}.png" alt="" width="128" height="128" /></span>`;
-  return `<span class="tile ${size}" style="--c:${app.color}" aria-hidden="true">${esc(app.mono)}</span>`;
+  const label = tip ? ` data-tip="${esc(app.name)}"` : ' aria-hidden="true"';
+  if (app.sample) return `<span class="tile ${size} sample"${label}></span>`;
+  const file = logo || app.logo;
+  if (file) {
+    return `<span class="tile logo ${size}"${label}><img src="../../icons/logos/${file}.png" alt="" width="128" height="128" /></span>`;
+  }
+  return `<span class="tile ${size}" style="--c:${app.color}"${label}>${esc(app.mono)}</span>`;
+}
+
+/** The logo that fits one order: Swiggy's grocery orders are Instamart. */
+export function orderTile(o, size = 'sm') {
+  const instamart = o.app === 'swiggy' && (o.category === 'Groceries' || /instamart/i.test(o.store || ''));
+  return appTile(o.app, size, instamart ? { logo: 'instamart' } : {});
 }
 
 const STATUS_CLASS = { completed: 'ok', pending: 'hl', partial: 'hl', refunded: '', cancelled: '' };
@@ -78,7 +93,7 @@ export function orderTable(list, { sort = 'date', dir = -1, showApp = true, empt
     const items = o.items.map((i) => (i.qty > 1 ? `${i.qty}× ${i.name}` : i.name)).join(', ') || '—';
     return `<tr>
       <td class="nowrap">${date(o.at)}</td>
-      <td><span class="store">${showApp ? appTile(o.app, 'sm') : ''}<b>${esc(o.store)}</b></span></td>
+      <td><span class="store">${showApp ? orderTile(o) : ''}<b>${esc(o.store)}</b></span></td>
       <td class="items" title="${esc(items)}">${esc(items)}</td>
       <td class="nowrap dim">${esc(o.payment)}</td>
       <td>${statusChip(o.status)}</td>

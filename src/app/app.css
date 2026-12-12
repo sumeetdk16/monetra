@@ -117,7 +117,8 @@ body {
 .stat-tile .cap { color: var(--dim); font-weight: 600; font-size: 13px; }
 .stat-tile b { font: 700 clamp(32px, 3.4vw, 44px)/1 var(--display); letter-spacing: -0.04em; }
 .stat-tile b.small-b { font-size: 24px; letter-spacing: -0.02em; }
-.tiles-apps { font-size: 13px; color: var(--faint); }
+.tiles-apps { display: flex; flex-wrap: wrap; gap: 6px; }
+.tiles-apps .tile.sm { width: 26px; height: 26px; border-radius: 8px; }
 
 /* ---------------------------------------------------------------- flow view */
 .flow-grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; }
@@ -157,6 +158,7 @@ body {
 .line-row small { color: var(--faint); font-size: 12.5px; }
 .amt { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .store-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; font-size: 15px; }
+.store-row .tile.sm { flex: none; }
 .dotline { width: 14px; height: 14px; border-radius: 50%; border: 2.5px solid var(--c); flex: none; }
 
 /* -------------------------------------------------------------- insights */

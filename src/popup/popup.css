@@ -35,3 +35,6 @@ main { padding: 12px 14px 14px; display: grid; gap: 14px; }
 footer { display: flex; align-items: center; gap: 8px; padding: 0 14px 14px; }
 .spacer { flex: 1; }
 .privacy-note { font-size: 12px; color: var(--faint); text-align: center; }
+
+.logo-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 10px 0 2px; }
+.logo-strip .tile { width: 30px; height: 30px; border-radius: 9px; }
