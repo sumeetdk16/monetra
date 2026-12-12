@@ -118,9 +118,14 @@ export function renderConnections(root, { state }) {
   root.querySelector('#sample-off')?.addEventListener('click', () => disconnectApp(SAMPLE_APP));
 
   const board = root.querySelector('#board');
-  const draw = () => drawWires(board, conns);
+  // The board is thrown away when you change page; stop watching it then.
+  const ro = new ResizeObserver(() => draw());
+  const draw = () => {
+    if (!board.isConnected) return ro.disconnect();
+    drawWires(board, conns);
+  };
   requestAnimationFrame(draw);
-  new ResizeObserver(draw).observe(board);
+  ro.observe(board);
 }
 
 function drawWires(board, conns) {
@@ -129,6 +134,7 @@ function drawWires(board, conns) {
   if (!svg || !hub || getComputedStyle(svg).display === 'none') return;
   const b = board.getBoundingClientRect();
   const h = hub.getBoundingClientRect();
+  if (!b.width || !b.height || !h.width) return; // hidden or not laid out yet
   svg.setAttribute('viewBox', `0 0 ${b.width} ${b.height}`);
   const hubY = h.top - b.top + h.height / 2;
   let out = '';

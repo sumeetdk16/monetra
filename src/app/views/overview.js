@@ -59,9 +59,13 @@ export function renderOverview(root, { state, ui, rerender }) {
 
   const map = root.querySelector('#map');
   if (map) {
-    const draw = () => { map.innerHTML = flowMap(flow(list), map.clientWidth); };
+    const ro = new ResizeObserver(() => draw());
+    const draw = () => {
+      if (!map.isConnected) return ro.disconnect(); // page changed
+      map.innerHTML = flowMap(flow(list), map.clientWidth);
+    };
     draw();
-    new ResizeObserver(() => draw()).observe(map);
+    ro.observe(map);
   }
   root.querySelector('#heat-year')?.addEventListener('change', (e) => { s.year = Number(e.target.value); rerender(); });
 }
