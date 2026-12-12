@@ -163,7 +163,7 @@
         <h2 class="display">Set up in under a minute.</h2>
       </header>
       <ol class="steps">
-        <li class="card"><b>1</b><h3>Add Monetra</h3><p>Install the extension. Out of the box it can read nothing.</p></li>
+        <li class="card"><b>1</b><h3>Add Monetra</h3><p>Download it and load it in your browser (<a href="#install">steps</a>). Out of the box it can read nothing.</p></li>
         <li class="card"><b>2</b><h3>Connect an app</h3><p>Press Connect on the apps you use. Chrome asks once, for that one site, and Monetra only reads your order history.</p></li>
         <li class="card"><b>3</b><h3>Watch it add up</h3><p>Your orders land in seconds. After that Monetra quietly refreshes whenever you visit a connected app.</p></li>
       </ol>
@@ -202,6 +202,7 @@
         <details><summary>Can it place or cancel orders?</summary><div class="ap"><p>No. It reads the same order history you can open yourself, and nothing else.</p></div></details>
         <details><summary>How does this website show my spending?</summary><div class="ap"><p>When the extension is installed, a small script it adds to this site answers the page's request with your orders, inside your browser. The page draws them locally. You can switch this off in Monetra's Settings.</p></div></details>
         <details><summary>Which apps does it support?</summary><div class="ap"><p>Swiggy (Food and Instamart), Zomato and Amazon, plus Flipkart (including Minutes), Blinkit, Zepto, JioMart and Myntra in beta. Missing one? Ask from the Feedback page in the extension.</p></div></details>
+        <details><summary>How do I install or update it?</summary><div class="ap"><p>Download the zip, unzip it, open your browser's extensions page, turn on Developer mode and press Load unpacked on the <code>monetra</code> folder. To update, copy the new files over the old ones in the same folder and press reload. <a href="#install">Full steps</a>.</p></div></details>
         <details><summary>How do I delete my data?</summary><div class="ap"><p>Settings → "Disconnect all and delete". Uninstalling the extension removes everything too.</p></div></details>
         <details><summary>Does it cost anything?</summary><div class="ap"><p>No. Monetra is free.</p></div></details>
         <details><summary>Is Monetra part of these apps?</summary><div class="ap"><p>No. Monetra is independent and not affiliated with, or endorsed by, any app it reads.</p></div></details>
@@ -214,7 +215,34 @@
       <p class="spot display">Track smart.<br /><span class="mint">Spend wise.</span></p>
       <p class="pair">Free for Chrome · Read-only · Stays in your browser</p>
       <div class="row"><a class="btn primary lg" id="store-link" href="monetra.zip" download>Download for Chrome</a></div>
-      <p class="fine" id="store-note">Coming soon to the Chrome Web Store. Until then: unzip it, open <code>chrome://extensions</code>, turn on Developer mode, click Load unpacked and pick the <code>monetra</code> folder.</p>
+      <p class="fine" id="store-note">Coming soon to the Chrome Web Store. Until then, <a href="#install">install it by hand</a> in about a minute.</p>
+    </section>
+
+    <!-- ---------------------------------------------------------- install -->
+    <section class="sec install" id="install">
+      <div class="install-side">
+        <p class="kicker">Install</p>
+        <h2 class="display">Load it in a minute.</h2>
+        <p class="sect-lede">Monetra isn't on the Chrome Web Store yet, so you add it yourself, the way developers load extensions. Nothing to sign up for.</p>
+        <a class="btn lg" href="monetra.zip" download>Download monetra.zip</a>
+        <p class="fine">Chrome, Brave, Edge, Arc and other Chromium browsers, version 117 or later.</p>
+      </div>
+      <ol class="install-steps card">
+        <li><span class="n">01</span><div><h3>Download and unzip</h3><p>Unzip <code>monetra.zip</code> and move the <code>monetra</code> folder somewhere it can stay, like Documents. The browser runs Monetra from it, so don't delete or move it later.</p></div></li>
+        <li><span class="n">02</span><div><h3>Open your extensions page</h3><p>Paste the address for your browser into the address bar. Websites can't link to it.</p>
+          <ul class="addr">
+            <li><span>Chrome</span><code>chrome://extensions</code><button type="button" class="copy" data-copy="chrome://extensions">Copy</button></li>
+            <li><span>Brave</span><code>brave://extensions</code><button type="button" class="copy" data-copy="brave://extensions">Copy</button></li>
+            <li><span>Edge</span><code>edge://extensions</code><button type="button" class="copy" data-copy="edge://extensions">Copy</button></li>
+          </ul></div></li>
+        <li><span class="n">03</span><div><h3>Turn on Developer mode</h3><p>It's the switch in the top right corner of that page.</p></div></li>
+        <li><span class="n">04</span><div><h3>Load unpacked</h3><p>Press <b>Load unpacked</b> and choose the <code>monetra</code> folder, the one with <code>manifest.json</code> inside.</p></div></li>
+        <li><span class="n">05</span><div><h3>Pin it and connect</h3><p>Pin Monetra from the puzzle-piece menu in the toolbar. It opens on Connections: press <b>Connect</b> on an app you use, or <b>Load sample</b> to look around first.</p></div></li>
+      </ol>
+      <div class="install-notes">
+        <section><h3>Updating</h3><p>Download the new zip, copy its files over the old ones <b>in the same folder</b>, then press reload (↻) on Monetra's card. A different folder counts as a new install and starts empty, so to move it, export a backup in Settings first and restore it after.</p></section>
+        <section><h3>Removing</h3><p>Press <b>Remove</b> on Monetra's card. That deletes every order it stored in the browser. Then delete the folder.</p></section>
+      </div>
     </section>
   </main>
 
@@ -227,7 +255,7 @@
         <ul class="trust"><li>Private by design</li><li>No tracking</li><li>Delete any time</li></ul>
       </div>
       <nav aria-label="Product"><h2>Product</h2><a href="#features">Features</a><a href="#yours">Your spending</a><a href="#how">How it works</a><a href="#get">Get Monetra</a></nav>
-      <nav aria-label="Help"><h2>Help</h2><a href="#faq">Questions</a><a href="#privacy">Privacy</a><a href="privacy.html#your-controls">Delete your data</a></nav>
+      <nav aria-label="Help"><h2>Help</h2><a href="#install">Install guide</a><a href="#faq">Questions</a><a href="#privacy">Privacy</a><a href="privacy.html#your-controls">Delete your data</a></nav>
       <nav aria-label="Legal"><h2>Legal</h2><a href="privacy.html">Privacy policy</a><a href="privacy.html#permissions">Permissions</a></nav>
       <div class="foot-apps"><h2>Reads orders from</h2><ul><li>Swiggy</li><li>Zomato</li><li>Amazon</li><li>Flipkart</li><li>Blinkit</li><li>Zepto</li><li>JioMart</li><li>Myntra</li></ul></div>
     </div>
