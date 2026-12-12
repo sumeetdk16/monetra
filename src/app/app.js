@@ -19,7 +19,7 @@ import { renderConnections } from './views/connections.js';
 import { renderAppPage } from './views/app-page.js';
 import { renderSettings } from './views/settings.js';
 import { renderFeedback } from './views/feedback.js';
-import { installTooltips, loadSample } from './ui.js';
+import { installTooltips, installSiteLinks, loadSample } from './ui.js';
 
 const view = document.getElementById('view');
 const nav = document.getElementById('nav');
@@ -113,6 +113,7 @@ if (!store.IS_PREVIEW) {
   addEventListener('focus', retry);
 }
 installTooltips(document.getElementById('tip'));
+installSiteLinks();
 
 if (store.IS_PREVIEW) {
   document.getElementById('side-note').innerHTML = `${ICONS.shield}Preview mode: data lives in this page’s localStorage.`;

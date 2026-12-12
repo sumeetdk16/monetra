@@ -67,11 +67,45 @@ export function appTile(id, size = '', { logo, tip = false } = {}) {
   if (!app) return '';
   const label = tip ? ` data-tip="${esc(app.name)}"` : ' aria-hidden="true"';
   if (app.sample) return `<span class="tile ${size} sample"${label}></span>`;
+  // Mouse shortcut to the shop; the name next to it is the keyboard link.
+  const url = logo === 'instamart' ? 'https://www.swiggy.com/instamart' : app.site;
+  const site = url ? ` data-site="${esc(url)}"` : '';
   const file = logo || app.logo;
   if (file) {
-    return `<span class="tile logo ${size}"${label}><img src="../../icons/logos/${file}.png" alt="" width="128" height="128" /></span>`;
+    return `<span class="tile logo ${size}"${label}${site}><img src="../../icons/logos/${file}.png" alt="" width="128" height="128" /></span>`;
   }
-  return `<span class="tile ${size}" style="--c:${app.color}"${label}>${esc(app.mono)}</span>`;
+  return `<span class="tile ${size}" style="--c:${app.color}"${label}${site}>${esc(app.mono)}</span>`;
+}
+
+/** An app's name that opens its website. */
+export function appName(id, tag = 'b') {
+  const app = appById(id);
+  if (!app) return '';
+  if (!app.site) return `<${tag}>${esc(app.name)}</${tag}>`;
+  return `<${tag} class="site-name" data-site="${esc(app.site)}" role="link" tabindex="0" title="Open ${esc(app.name)}">${esc(app.name)}</${tag}>`;
+}
+
+/** Clicking any [data-site] (an app's logo or name) opens that shop in a new tab. */
+export function installSiteLinks() {
+  const open = (el) => {
+    const url = el.dataset.site;
+    if (!/^https:\/\//.test(url || '')) return;
+    if (globalThis.chrome?.tabs?.create) chrome.tabs.create({ url });
+    else window.open(url, '_blank', 'noopener');
+  };
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest?.('[data-site]');
+    if (!el) return;
+    e.preventDefault();
+    open(el);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const el = e.target.closest?.('[data-site][role="link"]');
+    if (!el) return;
+    e.preventDefault();
+    open(el);
+  });
 }
 
 /** The logo that fits one order: Swiggy's grocery orders are Instamart. */

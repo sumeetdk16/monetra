@@ -5,7 +5,7 @@ import { APPS, SAMPLE_APP } from '../../shared/apps.js';
 import { esc, num, ago, plural } from '../../shared/format.js';
 import { ICONS } from '../../shared/icons.js';
 import * as store from '../../shared/store.js';
-import { appTile, connectApp, syncApp, openLogin, disconnectApp, loadSample, toast } from '../ui.js';
+import { appTile, appName, connectApp, syncApp, openLogin, disconnectApp, loadSample, toast } from '../ui.js';
 import { transit } from '../charts.js';
 
 function cardState(app, c) {
@@ -55,7 +55,7 @@ function card(app, c) {
   }
   const beta = app.beta && st.key !== 'soon' ? '<span class="chip hl plain beta" title="Reads the app\'s own orders page. Check the first sync against the site.">Beta</span>' : '';
   return `<article class="conn ${st.key}" data-app="${app.id}" style="--tint:${app.color}">
-    <header>${appTile(app.id)}<b>${esc(app.name)}</b>${beta}${st.chip}</header>
+    <header>${appTile(app.id)}${appName(app.id)}${beta}${st.chip}</header>
     <p>${body}</p>
     <p class="note">${esc(app.note)}</p>
     <footer>${actions}</footer>

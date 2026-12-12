@@ -4,11 +4,12 @@ import * as store from '../shared/store.js';
 import { APPS, appById } from '../shared/apps.js';
 import { summary, byDay } from '../shared/analytics.js';
 import { inr, num, ago, dayKey, plural, MONTHS_LONG, MONTHS } from '../shared/format.js';
-import { installTooltips, appTile, toast } from '../app/ui.js';
+import { installTooltips, installSiteLinks, appTile, appName, toast } from '../app/ui.js';
 
 const main = document.getElementById('main');
 document.getElementById('version').textContent = store.IS_PREVIEW ? 'preview' : `v${chrome.runtime.getManifest().version}`;
 installTooltips(document.getElementById('tip'));
+installSiteLinks();
 
 async function render() {
   const { orders, connections, settings } = await store.load();
@@ -49,7 +50,7 @@ async function render() {
       <div class="lines-card"><ul class="lines">${lines.map((a) => {
         const c = connections[a.id];
         const state = c.syncing ? '<span class="chip hl busy">Syncing</span>' : c.needsLogin ? '<span class="chip err">Sign in</span>' : c.error ? '<span class="chip err">Check</span>' : `<span class="faint">${ago(c.lastSync)}</span>`;
-        return `<li>${appTile(a.id, 'sm')}<span class="grow"><b>${a.name}</b><small>${plural(c.count || 0, 'order')}</small></span>${state}</li>`;
+        return `<li>${appTile(a.id, 'sm')}<span class="grow">${appName(a.id)}<small>${plural(c.count || 0, 'order')}</small></span>${state}</li>`;
       }).join('') || '<li class="faint">No apps connected yet.</li>'}</ul></div>
     </section>
     <p class="privacy-note">Everything here lives only in this browser.</p>` : `

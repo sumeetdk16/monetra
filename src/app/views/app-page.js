@@ -6,7 +6,7 @@ import { summary, groupSum, monthSeries, topItems, habit } from '../../shared/an
 import { esc, inr, inrShort, num, date, ago, plural, pct, MONTHS_LONG } from '../../shared/format.js';
 import { ICONS } from '../../shared/icons.js';
 import { bars } from '../charts.js';
-import { appTile, orderTable, sortOrders, syncApp, connectApp, disconnectApp } from '../ui.js';
+import { appTile, appName, orderTable, sortOrders, syncApp, connectApp, disconnectApp } from '../ui.js';
 
 export function renderAppPage(root, { state, arg, ui, rerender }) {
   const app = appById(arg);
@@ -39,7 +39,7 @@ export function renderAppPage(root, { state, arg, ui, rerender }) {
     <a class="back" href="#/connections">${ICONS.chevronLeft}Connections</a>
     <header class="app-head" style="--tint:${app.color}">
       ${appTile(app.id, 'lg')}
-      <div class="grow"><h1>${esc(app.name)}</h1><p class="row">${status}<span class="faint">${esc(app.note)}</span></p></div>
+      <div class="grow">${appName(app.id, 'h1')}<p class="row">${status}<span class="faint">${esc(app.note)}</span></p></div>
       <div class="row">${actions}</div>
     </header>
     ${c.error ? `<p class="callout err">${esc(c.error)}</p>` : ''}

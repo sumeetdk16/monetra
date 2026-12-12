@@ -13,6 +13,7 @@ export const CATEGORIES = {
   Other:     { label: 'Other',     color: '#9aa3af', glyph: 'dot' },
 };
 
+// site: the shop's home page; clicking its logo or name opens it.
 // ready: an adapter exists in src/adapters. Apps without one are listed so the
 // map is honest about what is coming, and cannot be connected yet.
 // beta: read from the site's own orders page (page-reader.js) and not yet
@@ -23,6 +24,7 @@ export const APPS = [
     note: 'Food and Instamart',
     origins: ['https://www.swiggy.com/*'],
     syncUrl: 'https://www.swiggy.com/my-account/orders',
+    site: 'https://www.swiggy.com/',
     ready: true,
   },
   {
@@ -30,6 +32,7 @@ export const APPS = [
     note: 'Delivery orders',
     origins: ['https://www.zomato.com/*'],
     syncUrl: 'https://www.zomato.com/',
+    site: 'https://www.zomato.com/',
     ready: true,
   },
   {
@@ -37,6 +40,7 @@ export const APPS = [
     note: 'amazon.in, including Amazon Now',
     origins: ['https://www.amazon.in/*'],
     syncUrl: 'https://www.amazon.in/your-orders/orders',
+    site: 'https://www.amazon.in/',
     ready: true,
   },
   {
@@ -44,6 +48,7 @@ export const APPS = [
     note: 'Including Minutes',
     origins: ['https://www.flipkart.com/*'],
     syncUrl: 'https://www.flipkart.com/account/orders',
+    site: 'https://www.flipkart.com/',
     ready: true, beta: true,
   },
   {
@@ -51,6 +56,7 @@ export const APPS = [
     note: 'Groceries in minutes',
     origins: ['https://blinkit.com/*'],
     syncUrl: 'https://blinkit.com/account/orders',
+    site: 'https://blinkit.com/',
     ready: true, beta: true,
   },
   {
@@ -58,6 +64,7 @@ export const APPS = [
     note: 'Groceries in minutes',
     origins: ['https://www.zeptonow.com/*', 'https://www.zepto.com/*'], // zeptonow.com now redirects to zepto.com
     syncUrl: 'https://www.zeptonow.com/account/orders',
+    site: 'https://www.zepto.com/',
     ready: true, beta: true,
   },
   {
@@ -65,6 +72,7 @@ export const APPS = [
     note: 'Groceries and more',
     origins: ['https://www.jiomart.com/*'],
     syncUrl: 'https://www.jiomart.com/customer/orderhistory',
+    site: 'https://www.jiomart.com/',
     ready: true, beta: true,
   },
   {
@@ -72,6 +80,7 @@ export const APPS = [
     note: 'Fashion orders',
     origins: ['https://www.myntra.com/*'],
     syncUrl: 'https://www.myntra.com/my/orders',
+    site: 'https://www.myntra.com/',
     ready: true, beta: true,
   },
 ];
