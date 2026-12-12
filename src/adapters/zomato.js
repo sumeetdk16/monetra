@@ -39,9 +39,10 @@ export async function inPage({ knownIds = [], maxPages = 60 } = {}) {
     if (!section) return page === 1 ? { ok: false, error: 'signin' } : { ok: true, orders: out };
     // Signed out, this route still answers 200 with an empty history, the same
     // as an account with no orders. Tell the two apart by the page's header,
-    // so a signed-out read opens the sign-in flow instead of "no orders".
+    // so a signed-out read opens the sign-in flow; signed in, an empty history
+    // is simply 0 orders.
     if (page === 1 && !known.size && !Number(section.count)) {
-      return { ok: false, error: signedOut() ? 'signin' : 'empty' };
+      return signedOut() ? { ok: false, error: 'signin' } : { ok: true, orders: [] };
     }
     totalPages = Number(section.totalPages) || 1;
     const ids = (section.entities || []).flatMap((e) => e.entity_ids || []);

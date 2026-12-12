@@ -183,6 +183,13 @@ export async function inPage(opts = {}) {
   if (!cards.length) {
     if (signinWall()) return { ok: false, error: 'signin' };
     if (emptyText()) return { ok: true, orders: [] };
+    // Signed in, on the orders page, and not one price or order link on it
+    // after waiting: an account with nothing ordered yet, worded in a way we
+    // did not expect. That is 0 orders, not an error.
+    MONEY.lastIndex = 0;
+    if (!MONEY.test(document.body.innerText || '') && !document.querySelector('a[href*="/order"]')) {
+      return { ok: true, orders: [] };
+    }
     return { ok: false, error: 'format', detail: `Could not find a list of orders ${describe()}.` };
   }
 
