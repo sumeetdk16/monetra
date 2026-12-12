@@ -954,10 +954,27 @@ window.techText = techText;
     el.innerHTML = '<span class="tt-sr">' + text + '</span>';
     el.style.height = Math.round(size * 1.5) + 'px';
     el.classList.add('tt-on');
-    techText(el, {
+    var tt = techText(el, {
       text: text, fontSize: size, fontWeight: 500, letterSpacing: -0.05, align: 'left', lineStyle: 'solid',
       strokeWidth: 1.25, specks: 0, labels: false, accentColor: 'currentColor', speed: 1, reach: 170,
       bounce: 0.2, intro: 'metrics', introDuration: 2, group: group, groupIndex: i
     });
+    el._tt = tt;
   });
+  // the headline's font-size is fluid (clamp/vw), so when the window is resized
+  // or rotated, re-measure each line instead of keeping the load-time size
+  var last = 0, timer = 0;
+  function refit() {
+    var w = window.innerWidth;
+    if (w === last) return;
+    last = w;
+    lines.forEach(function (el) {
+      var size = parseFloat(getComputedStyle(el).fontSize);
+      if (!size || !el._tt) return;
+      el._tt.settings.fontSize = size;
+      el.style.height = Math.round(size * 1.5) + 'px';
+    });
+  }
+  last = window.innerWidth;
+  window.addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(refit, 80); }, { passive: true });
 })();
