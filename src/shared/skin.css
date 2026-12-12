@@ -107,14 +107,6 @@ header.bar .round:hover { background: var(--n-chip); color: var(--n-fg); }
 input[type="text"], input[type="search"], input[type="date"], select, textarea { border-color: transparent; box-shadow: var(--shadow-sm); }
 input:focus, select:focus, textarea:focus { border-color: var(--text); box-shadow: 0 0 0 3px var(--accent-soft); }
 
-/* ------------------------------------------------------------ popup */
-.topbar .name { color: var(--on-mat); font: 800 17px/1 var(--ui); letter-spacing: -0.02em; text-transform: none; }
-.topbar .ver, .privacy-note { color: var(--on-mat-dim); }
-.month .total { font-weight: 500; letter-spacing: -0.06em; }
-.spark i { background: var(--heat-2); }
-.spark i.today { background: var(--text); }
-.delta.down { color: var(--accent-ink); }
-
 /* chips that sit straight on the mat need a surface of their own */
 .lede .chip, .sub .chip, .view-head .chip { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
 .lede .chip.hl, .sub .chip.hl { color: var(--hl-text); }
