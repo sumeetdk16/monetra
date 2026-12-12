@@ -127,7 +127,6 @@ html[data-theme="dark"] .paper-card .bars .bar-label { fill: rgba(0, 0, 0, 0.6);
 @keyframes rise-in { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
 @keyframes grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes fade-in { from { opacity: 0; } }
-@keyframes ring { 0% { box-shadow: 0 0 0 0 var(--ring), var(--shadow); } 70%, 100% { box-shadow: 0 0 0 22px transparent, var(--shadow); } }
 @keyframes live { 0% { box-shadow: 0 0 0 0 var(--tint); } 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
 @keyframes march { to { stroke-dashoffset: -22; } }
 
@@ -158,10 +157,8 @@ html[data-theme="dark"] .paper-card .bars .bar-label { fill: rgba(0, 0, 0, 0.6);
 
 /* ------------------------------------------------------- connections board */
 .board {
-  --ring: var(--accent);
   border: 0; border-radius: 36px; padding: 28px; gap: 0 72px; box-shadow: var(--shadow);
   background:
-    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 46%),
     radial-gradient(circle, var(--dot, rgba(23, 24, 26, 0.12)) 1.1px, transparent 1.3px) 0 0 / 22px 22px,
     var(--surface);
   animation: rise-in 0.6s var(--ease) both;
@@ -172,11 +169,28 @@ html[data-theme="dark"] .board { --dot: #262626; }
 .wire.on { stroke: var(--tint); stroke-dasharray: 3 8; stroke-width: 3; opacity: 1; animation-duration: 0.9s; }
 .wire.busy { animation-duration: 0.45s; }
 
-/* the hub breathes */
-.hub { padding: 18px 22px; border-radius: 26px; background: var(--n-bg); color: var(--n-fg); animation: ring 3s ease-out infinite; }
-.hub img { width: 46px; height: 46px; border-radius: 14px; }
-.hub b { font-size: 15px; }
-.hub small { opacity: 0.8; }
+/* the hub: an ink plate that reads like an instrument, one segment per app */
+.hub {
+  display: grid; gap: 14px; min-width: 200px; padding: 16px 16px 14px; border-radius: 18px;
+  background: var(--n-bg); color: var(--n-fg);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 0 0 1px rgba(0, 0, 0, 0.06), 0 18px 40px -20px rgba(0, 0, 0, 0.55);
+}
+.hub-id { display: flex; align-items: center; gap: 9px; }
+.hub-id img { width: 28px; height: 28px; border-radius: 8px; }
+.hub-id b { font: 700 15px/1 var(--display); letter-spacing: -0.02em; text-transform: none; }
+.hub-count { display: flex; align-items: baseline; gap: 7px; margin: 0; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--n-fg) 12%, transparent); }
+.hub-count strong { font: 700 34px/0.9 var(--display); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.hub-count span { font: 500 12.5px/1.2 var(--ui); color: var(--n-dim); }
+.hub-ticks { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.hub-ticks li { height: 6px; border-radius: 2px; background: color-mix(in srgb, var(--n-fg) 14%, transparent); transition: background 0.3s, scale 0.2s; }
+.hub-ticks li:hover { scale: 1 1.6; }
+.hub-ticks li.on { background: var(--tint); }
+.hub-ticks li.busy { background: var(--tint); animation: tick-busy 1s ease-in-out infinite alternate; }
+.hub-ticks li.err { background: transparent; box-shadow: inset 0 0 0 1.5px var(--danger); }
+.hub-ticks li.soon { opacity: 0.45; }
+@keyframes tick-busy { to { opacity: 0.35; } }
+.hub .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .hub-ticks li.busy { animation: none; } }
 
 /* app cards: solid, quiet, and they react */
 .conn {

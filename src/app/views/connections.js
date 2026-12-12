@@ -81,8 +81,16 @@ export function renderConnections(root, { state }) {
       <svg class="wires" id="wires" aria-hidden="true"></svg>
       <div class="col">${left.map((a) => card(a, conns[a.id])).join('')}</div>
       <div class="hub" id="hub">
-        <img src="../../icons/icon128.png" alt="" width="40" height="40" />
-        <span><b>Monetra</b><small>${connected} of ${APPS.length} connected</small></span>
+        <div class="hub-id">
+          <img src="../../icons/icon128.png" alt="" width="28" height="28" />
+          <b>Monetra</b>
+        </div>
+        <p class="hub-count"><strong>${connected}</strong><span>of ${APPS.length} connected</span></p>
+        <ol class="hub-ticks" aria-label="Apps">${APPS.map((a) => {
+          const st = cardState(a, conns[a.id]);
+          const word = { on: 'connected', busy: 'syncing', err: 'needs attention', off: 'not connected', soon: 'coming soon' }[st.key];
+          return `<li class="${st.key}" style="--tint:${a.color}" data-tip="${esc(a.name)}" data-sub="${word}"><span class="sr">${esc(a.name)}: ${word}</span></li>`;
+        }).join('')}</ol>
       </div>
       <div class="col">${right.map((a) => card(a, conns[a.id])).join('')}</div>
     </div>
