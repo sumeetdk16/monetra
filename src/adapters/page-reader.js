@@ -20,7 +20,12 @@ import { makeOrder, normalizePayment, normalizeStatus, parseAmount } from '../sh
  * reference anything outside itself; everything app-specific arrives in opts.
  */
 export async function inPage(opts = {}) {
-  const { knownIds = [], yearsBack = 2, maxRounds = 40, settleMs = 1200 } = opts;
+  const { knownIds = [], yearsBack = 2, maxRounds = 40, settleMs = 1200, waitMs = 20000, budgetMs = 60000 } = opts;
+  // Time limits, not counts: a tab left in the background for a while gets its
+  // timers slowed to about once a minute, and 25 short waits became 25 minutes
+  // of "Syncing".
+  const started = Date.now();
+  const late = (ms) => Date.now() - started > ms;
   const known = new Set(knownIds);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
@@ -165,13 +170,14 @@ export async function inPage(opts = {}) {
     location.pathname.replace(/\/$/, '') === '' ||
     visible('input[type="password"], input[autocomplete="one-time-code"], input[type="tel"]') ||
     /\b(log ?in|sign ?in)\b.{0,40}\b(to (view|see) (your )?orders|continue)\b/i.test(document.body.innerText || '');
-  const emptyText = () => /\b(no (past |previous )?orders|haven'?t (placed|ordered)|you have not (placed|ordered)|start shopping)\b/i.test(document.body.innerText || '');
+  // Sites write "haven’t" with a curly apostrophe; match either.
+  const emptyText = () => /\b(no (past |previous |recent )?orders?( yet| found| placed)?|haven['’]?t (placed|ordered|made)|have not (placed|ordered|made)|not (placed|made) any orders?|start shopping|order something)\b/i.test(document.body.innerText || '');
   let cards = [];
-  for (let i = 0; i < 25; i++) {
+  for (let i = 0; i < 25 && !late(waitMs); i++) {
     cards = findCards();
     if (cards.length) break;
-    if (i > 3 && signinWall()) return { ok: false, error: 'signin' };
-    if (i > 6 && emptyText()) return { ok: true, orders: [] };
+    if (i > 2 && signinWall()) return { ok: false, error: 'signin' };
+    if (i > 2 && emptyText()) return { ok: true, orders: [] };
     await sleep(800);
   }
   if (!cards.length) {
@@ -183,7 +189,7 @@ export async function inPage(opts = {}) {
   // 2. read, then scroll or press "Load more" until there is nothing new
   const seen = new Map();
   let idle = 0;
-  for (let round = 0; round < maxRounds && idle < 3; round++) {
+  for (let round = 0; round < maxRounds && idle < 3 && !late(budgetMs); round++) {
     let fresh = 0, stop = false;
     for (const card of findCards()) {
       const o = read(card);

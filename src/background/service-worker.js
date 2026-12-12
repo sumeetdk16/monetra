@@ -26,6 +26,8 @@ import * as store from '../shared/store.js';
 const AUTO_SYNC_GAP = 30 * 60 * 1000; // refresh on visit at most every 30 min
 const TAB_TIMEOUT = 45 * 1000;
 const LOGIN_RETRY_GAP = 6 * 1000; // at most one sign-in check per app this often
+const FAIL_RETRY_GAP = 5 * 60 * 1000; // after a failed sync, wait this long before syncing on a visit again
+const READ_TIMEOUT = 2 * 60 * 1000; // give up on a page that has not answered by then
 const POCKET_URL = chrome.runtime.getURL('src/app/app.html');
 const running = new Set();
 const leaving = new Set(); // apps being disconnected on purpose
@@ -102,7 +104,7 @@ async function syncApp(id, { tabId, first = false, interactive = false } = {}) {
   }
 
   running.add(id);
-  const patch = { connected: true, syncing: true, error: null };
+  const patch = { connected: true, syncing: true, error: null, lastTry: Date.now() };
   if (first) patch.connectedAt = Date.now();
   const conn = await store.updateConnection(id, patch);
   let target = tabId;
@@ -131,13 +133,17 @@ async function syncApp(id, { tabId, first = false, interactive = false } = {}) {
 
     let injection;
     try {
-      [injection] = await chrome.scripting.executeScript({
-        target: { tabId: target },
-        func: adapter.inPage,
-        args: [{ knownIds, yearsBack: settings.yearsBack, ...(adapter.options || {}) }],
-      });
+      let timer;
+      [injection] = await Promise.race([
+        chrome.scripting.executeScript({
+          target: { tabId: target },
+          func: adapter.inPage,
+          args: [{ knownIds, yearsBack: settings.yearsBack, ...(adapter.options || {}) }],
+        }),
+        new Promise((_, reject) => { timer = setTimeout(() => reject(new SyncError('timeout')), READ_TIMEOUT); }),
+      ]).finally(() => clearTimeout(timer));
     } catch (e) {
-      throw scriptError(e);
+      throw e instanceof SyncError ? e : scriptError(e);
     }
     const result = injection?.result;
     if (!result) throw new SyncError('format', 'The page did not answer. Reload it and try again.');
@@ -372,6 +378,8 @@ chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
 
   if (!pageOk || !settings.autoSync) return;
   if (Date.now() - (c.lastSync || 0) < AUTO_SYNC_GAP) return;
+  // A sync that failed (no lastSync moved) is not retried on every page load.
+  if (c.error && Date.now() - (c.lastTry || 0) < FAIL_RETRY_GAP) return;
   syncApp(app.id, { tabId });
 });
 
