@@ -157,8 +157,19 @@ async function syncApp(id, { tabId, first = false, interactive = false } = {}) {
       lastSync: Date.now(), lastAdded: added, count: total,
     });
     return { ok: true, added, total };
-  } catch (e) {
+  } catch (err) {
     if (leaving.has(id)) return { ok: false, error: 'Disconnected.' };
+    let e = err;
+    // "Closed" also covers a page that navigated away under the reader, as
+    // Blinkit does when it sends a signed-out visit back to its home page.
+    // If the tab is still there, say what really happened.
+    if (e.code === 'closed' && target) {
+      const t = await chrome.tabs.get(target).catch(() => null);
+      if (t) {
+        const away = t.url && (!appOwnsUrl(app, t.url) || (adapter.pageOnly && !onOrdersPage(app, t.url)));
+        e = new SyncError(away ? 'signin' : 'reloaded');
+      }
+    }
     if (e.code === 'signin') {
       // Keep the shop's tab for you to sign in to, instead of closing it.
       let loginTab = conn.loginTab || null;
@@ -173,7 +184,13 @@ async function syncApp(id, { tabId, first = false, interactive = false } = {}) {
       return { ok: false, error: message, code: 'signin' };
     }
     const message = explain(app, e);
-    await store.updateConnection(id, { syncing: false, error: message, errorCode: e.code || 'error' });
+    // The page answered (no orders, an odd shape, a refusal): sign-in is not
+    // what stands in the way, so stop showing "Sign in needed".
+    const answered = ['empty', 'format', 'http'].includes(e.code);
+    await store.updateConnection(id, {
+      syncing: false, error: message, errorCode: e.code || 'error',
+      ...(answered ? { needsLogin: false, loginTab: null } : {}),
+    });
     return { ok: false, error: message, code: e.code || 'error' };
   } finally {
     clearInterval(keepAlive);
@@ -250,8 +267,11 @@ async function retryLogins() {
 function explain(app, e) {
   switch (e.code) {
     case 'signin': return `Sign in to ${app.name} in this browser, then sync again.`;
-    case 'empty': return `${app.name} shows no orders here. If you have ordered before, sign in to ${app.name} in this browser, then sync again.`;
+    case 'empty':
+      if (app.id === 'zomato') return 'You look signed in, but zomato.com returned no order history. Zomato has removed order history from its website, so it may not be readable here any more.';
+      return `${app.name} shows no orders here. If you have ordered before, sign in to ${app.name} in this browser, then sync again.`;
     case 'timeout': return `${app.name} took too long to load. Try again.`;
+    case 'reloaded': return `${app.name} reloaded the page while Monetra was reading it. Try again.`;
     case 'closed': return `The ${app.name} tab was closed before Monetra finished reading. Try again.`;
     case 'network': return `Could not reach ${app.name}. Check your connection.`;
     case 'http': return `${app.name} refused the request (${e.message}). It may have changed; try again later.`;

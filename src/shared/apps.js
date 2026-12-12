@@ -63,7 +63,7 @@ export const APPS = [
     id: 'zepto', logo: 'zepto', name: 'Zepto', mono: 'z', color: '#7b2ff7', category: 'Groceries',
     note: 'Groceries in minutes',
     origins: ['https://www.zeptonow.com/*', 'https://www.zepto.com/*'], // zeptonow.com now redirects to zepto.com
-    syncUrl: 'https://www.zeptonow.com/account/orders',
+    syncUrl: 'https://www.zepto.com/account', // orders are listed on the account page
     site: 'https://www.zepto.com/',
     ready: true, beta: true,
   },

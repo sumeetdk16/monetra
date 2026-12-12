@@ -109,7 +109,30 @@ export async function inPage(opts = {}) {
         if (hits.length >= 2 && (!best || hits.length > best.length)) best = hits;
       }
     }
-    return best || [];
+    if (best) return best;
+    // Zepto lists each order as a link to /order/<id>, and an account with a
+    // single order has no run of siblings: take the smallest box around each
+    // order link that shows a date and an amount and holds only that order.
+    const out = new Set();
+    for (const a of document.querySelectorAll('a[href*="/order"]')) {
+      let el = a;
+      for (let up = 0; el && el !== document.body && up < 6; up++, el = el.parentElement) {
+        if (el.querySelectorAll('a[href*="/order"]').length > 1) break;
+        const raw = el.textContent || '';
+        if (raw.length > 6000) break;
+        if (hasMoney(raw) && hasDate(el.innerText || '')) { out.add(el); break; }
+      }
+    }
+    return [...out];
+  }
+
+  /** What the page showed, for an error a person can send back to us. */
+  function describe() {
+    const text = document.body.innerText || '';
+    MONEY.lastIndex = 0;
+    const prices = (text.match(MONEY) || []).length;
+    const orderLinks = document.querySelectorAll('a[href*="/order"]').length;
+    return `on ${location.host}${location.pathname} (${prices} prices, ${orderLinks} order links, ${hasDate(text) ? 'dates' : 'no dates'} seen)`;
   }
 
   function read(card) {
@@ -154,7 +177,7 @@ export async function inPage(opts = {}) {
   if (!cards.length) {
     if (signinWall()) return { ok: false, error: 'signin' };
     if (emptyText()) return { ok: true, orders: [] };
-    return { ok: false, error: 'format', detail: 'Could not find a list of orders on the page.' };
+    return { ok: false, error: 'format', detail: `Could not find a list of orders ${describe()}.` };
   }
 
   // 2. read, then scroll or press "Load more" until there is nothing new
