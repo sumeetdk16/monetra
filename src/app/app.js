@@ -64,7 +64,7 @@ function renderNav(route) {
 // theme: 'auto' follows the system, and flips with it while the page is open.
 const systemDark = matchMedia('(prefers-color-scheme: dark)');
 export function resolveTheme(setting) {
-  return setting === 'light' || setting === 'dark' ? setting : systemDark.matches ? 'dark' : 'light';
+  return setting === 'dark' ? 'dark' : 'light';
 }
 
 function renderTheme() {
@@ -99,6 +99,19 @@ document.getElementById('side-note').innerHTML = `${ICONS.shield}Read-only. Ever
 
 addEventListener('hashchange', render);
 store.subscribe(render);
+
+// Back from signing in to a shop in another tab: let the worker check any app
+// that was waiting on that, so its orders arrive without another click.
+if (!store.IS_PREVIEW) {
+  const retry = () => {
+    if (document.visibilityState !== 'visible' || !state) return;
+    if (Object.values(state.connections).some((c) => c.connected && c.needsLogin && !c.syncing)) {
+      store.send({ type: 'retryLogin' }).catch(() => {});
+    }
+  };
+  document.addEventListener('visibilitychange', retry);
+  addEventListener('focus', retry);
+}
 installTooltips(document.getElementById('tip'));
 
 if (store.IS_PREVIEW) {

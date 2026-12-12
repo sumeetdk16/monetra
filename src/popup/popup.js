@@ -12,7 +12,7 @@ installTooltips(document.getElementById('tip'));
 
 async function render() {
   const { orders, connections, settings } = await store.load();
-  document.documentElement.dataset.theme = settings.theme === 'light' || settings.theme === 'dark' ? settings.theme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.dataset.theme = settings.theme === 'dark' ? 'dark' : 'light';
   const all = Object.values(orders);
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
@@ -46,7 +46,7 @@ async function render() {
       <p class="micro" style="margin:0 4px 6px">Apps · ${connectedReal} of ${APPS.length} connected</p>
       <div class="lines-card"><ul class="lines">${lines.map((a) => {
         const c = connections[a.id];
-        const state = c.syncing ? '<span class="chip hl busy">Syncing</span>' : c.error ? '<span class="chip err">Check</span>' : `<span class="faint">${ago(c.lastSync)}</span>`;
+        const state = c.syncing ? '<span class="chip hl busy">Syncing</span>' : c.needsLogin ? '<span class="chip err">Sign in</span>' : c.error ? '<span class="chip err">Check</span>' : `<span class="faint">${ago(c.lastSync)}</span>`;
         return `<li>${appTile(a.id, 'sm')}<b class="grow">${a.name}</b><span class="faint">${num(c.count || 0)}</span>${state}</li>`;
       }).join('') || '<li class="faint">No apps connected yet.</li>'}</ul></div>
     </section>
@@ -77,3 +77,4 @@ document.getElementById('sync').addEventListener('click', async () => {
 
 store.subscribe(render);
 render();
+if (!store.IS_PREVIEW) store.send({ type: 'retryLogin' }).catch(() => {}); // a shop you just signed in to

@@ -10,6 +10,18 @@
    font request ever leaves the browser. */
 
 @font-face {
+  font-family: "DM Sans";
+  src: url("../../fonts/dm-sans-var-latin.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../../fonts/bricolage-grotesque-var-latin.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
   font-family: "Plus Jakarta Sans";
   src: url("../../fonts/plus-jakarta-sans-var-latin.woff2") format("woff2");
   font-weight: 200 800;
@@ -75,8 +87,8 @@
   --shadow-sm: 0 1px 2px rgba(22, 24, 26, 0.04), 0 6px 18px -10px rgba(22, 24, 26, 0.14);
   --shadow: 0 2px 6px rgba(22, 24, 26, 0.05), 0 22px 44px -20px rgba(22, 24, 26, 0.22);
 
-  --ui: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --display: "Inter Tight", "Plus Jakarta Sans", system-ui, sans-serif;
+  --ui: "DM Sans", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Bricolage Grotesque", "Inter Tight", system-ui, sans-serif;
   --mono: "Plus Jakarta Sans", system-ui, sans-serif; /* numbers use tabular figures */
 
   --t-micro: 12px;
@@ -151,7 +163,7 @@ body {
 }
 
 h1, h2, h3, p { margin: 0; }
-h1, h2, h3 { font-family: var(--display); text-wrap: balance; }
+h1, h2, h3 { font-family: var(--display); letter-spacing: -0.035em; text-wrap: balance; }
 p { text-wrap: pretty; }
 
 ::selection { background: var(--accent); color: var(--on-accent); }
@@ -233,7 +245,7 @@ a { color: inherit; text-underline-offset: 3px; }
 .chip.busy::before { animation: pulse 1s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: 0.2; } }
 
-/* App identity: a monogram tile in the app's hue. No brand logos ship. */
+/* App identity: the app's real logo, or a monogram tile in its hue. */
 .tile {
   --c: var(--faint);
   display: inline-grid;
@@ -249,6 +261,8 @@ a { color: inherit; text-underline-offset: 3px; }
 }
 .tile.sm { width: 22px; height: 22px; font-size: 11px; border-radius: 7px; }
 .tile.lg { width: 46px; height: 46px; font-size: 22px; border-radius: 14px; }
+.tile.logo { background: #fff; padding: 0; overflow: hidden; box-shadow: 0 0 0 1px rgba(23, 24, 26, 0.08); text-shadow: none; }
+.tile.logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .tile.sample { background: transparent; border: 1.5px dashed var(--faint); color: var(--faint); text-shadow: none; }
 
 /* ---------------------------------------------------------------- inputs */

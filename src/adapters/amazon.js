@@ -28,13 +28,25 @@ export async function inPage({ knownIds = [], yearsBack = 2, maxPagesPerYear = 3
       } catch (e) {
         return { ok: false, error: 'network', detail: String(e) };
       }
-      if (/\/ap\/signin/.test(res.url)) return { ok: false, error: 'signin' };
+      // Signed out, Amazon redirects to /ap/signin, or (newer) /ax/claim.
+      if (/\/(ap\/(signin|mfa|cvf)|ax\/claim)/.test(res.url)) return { ok: false, error: 'signin' };
       if (!res.ok) return { ok: false, error: 'http', detail: `HTTP ${res.status}` };
       const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-      if (doc.querySelector('form[name="signIn"], #ap_email')) return { ok: false, error: 'signin' };
+      if (doc.querySelector('form[name="signIn"], #ap_email, #ap_email_login, form[action*="/ax/claim"], form[action*="/ap/signin"], input[type="password"]')) {
+        return { ok: false, error: 'signin' };
+      }
 
       const cards = [...doc.querySelectorAll('.order-card, .js-order-card, .a-box-group.order')];
-      if (!cards.length) break;
+      if (!cards.length) {
+        // A real orders page says how many orders the year holds; a first read
+        // that finds no orders page at all is a sign-in or a redesign.
+        if (year === thisYear && page === 0 && !known.size &&
+            !doc.querySelector('#controlsContainer, #time-filter, .num-orders, [name="timeFilter"]') &&
+            !/orders? placed in|looks like you haven.t placed an order/i.test(clean(doc.body?.textContent))) {
+          return { ok: false, error: 'signin' };
+        }
+        break;
+      }
 
       let sawKnown = false;
       for (const card of cards) {

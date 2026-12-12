@@ -20,7 +20,7 @@ export function renderSettings(root, { state }) {
       <h3 class="card-title">Appearance</h3>
       <div class="set-row">
         <span class="text"><b>Theme</b><span>Light, dark, or follow your device.</span></span>
-        <div class="seg">${[['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([id, label]) => `<button data-theme-set="${id}" aria-pressed="${(st.theme || 'auto') === id}">${label}</button>`).join('')}</div>
+        <div class="seg">${[['light', 'Light'], ['dark', 'Dark']].map(([id, label]) => `<button data-theme-set="${id}" aria-pressed="${(st.theme === 'dark' ? 'dark' : 'light') === id}">${label}</button>`).join('')}</div>
       </div>
     </section>
 

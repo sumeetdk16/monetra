@@ -10,7 +10,14 @@
 //   { type: 'sync',       app }
 //   { type: 'syncAll' }
 //   { type: 'disconnect', app }  drop the permission and that app's orders
+//   { type: 'openLogin',  app }  bring up the shop so you can sign in
+//   { type: 'retryLogin' }       you came back: sync any app waiting on a sign-in
 //   { type: 'openPocket', hash }
+//
+// Signing in: when a shop says you are signed out, the worker does not just
+// give up. It brings that shop's tab to the front (or opens one), marks the
+// connection `needsLogin`, and syncs by itself once you are in: when that tab
+// lands on a new page, or when you come back to Monetra.
 
 import { APPS, appById, appForUrl } from '../shared/apps.js';
 import { ADAPTERS } from '../adapters/index.js';
@@ -18,9 +25,11 @@ import * as store from '../shared/store.js';
 
 const AUTO_SYNC_GAP = 30 * 60 * 1000; // refresh on visit at most every 30 min
 const TAB_TIMEOUT = 45 * 1000;
+const LOGIN_RETRY_GAP = 6 * 1000; // at most one sign-in check per app this often
 const POCKET_URL = chrome.runtime.getURL('src/app/app.html');
 const running = new Set();
 const leaving = new Set(); // apps being disconnected on purpose
+const lastLoginTry = new Map(); // app id -> time of the last sign-in check
 
 class SyncError extends Error {
   constructor(code, detail) {
@@ -33,7 +42,7 @@ class SyncError extends Error {
 (async () => {
   const { connections } = await store.load();
   for (const [id, c] of Object.entries(connections)) {
-    if (c.syncing) await store.updateConnection(id, { syncing: false });
+    if (c.syncing) await store.updateConnection(id, { syncing: false, ...(c.error ? {} : { error: 'Sync was interrupted. Try again.' }) });
   }
 })();
 
@@ -49,13 +58,17 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
 async function handle(msg) {
   switch (msg?.type) {
     case 'connect':
-      return syncApp(msg.app, { first: true });
+      return syncApp(msg.app, { first: true, interactive: true });
     case 'sync':
-      return syncApp(msg.app);
+      return syncApp(msg.app, { interactive: true });
     case 'syncAll':
       return syncAll();
     case 'disconnect':
       return disconnect(msg.app);
+    case 'openLogin':
+      return openLogin(msg.app);
+    case 'retryLogin':
+      return retryLogins();
     case 'openPocket':
       await chrome.tabs.create({ url: POCKET_URL + (msg.hash || '') });
       return { ok: true };
@@ -73,7 +86,11 @@ async function syncAll() {
   return { ok: true, results };
 }
 
-async function syncApp(id, { tabId, first = false } = {}) {
+/**
+ * interactive: you pressed Connect / Sync / Try again, so a sign-in wall may
+ * bring the shop's tab to the front. Background syncs never pop tabs up.
+ */
+async function syncApp(id, { tabId, first = false, interactive = false } = {}) {
   const app = appById(id);
   const adapter = ADAPTERS[id];
   if (!app || !adapter) return { ok: false, error: 'No reader for this app yet.' };
@@ -81,20 +98,20 @@ async function syncApp(id, { tabId, first = false } = {}) {
 
   if (!(await chrome.permissions.contains({ origins: app.origins }))) {
     await store.updateConnection(id, { connected: false, syncing: false, error: 'Access was removed. Connect again to read orders.' });
-    return { ok: false, error: 'no access' };
+    return { ok: false, error: `Monetra has no access to ${app.name}. Press Connect to allow it.` };
   }
 
   running.add(id);
   const patch = { connected: true, syncing: true, error: null };
   if (first) patch.connectedAt = Date.now();
   const conn = await store.updateConnection(id, patch);
+  let target = tabId;
 
   // A long read (years of Amazon pages) can outlast the worker's 30 s idle
   // timer while it waits on the tab; a cheap API call every 20 s keeps it up.
   const keepAlive = setInterval(() => chrome.runtime.getPlatformInfo().catch(() => {}), 20 * 1000);
   let opened = null;
   try {
-    let target = tabId;
     if (!target) {
       const tab = await findOrOpenTab(app, adapter);
       target = tab.id;
@@ -107,11 +124,21 @@ async function syncApp(id, { tabId, first = false } = {}) {
       ? Object.values(orders).filter((o) => o.app === id).sort((a, b) => b.at - a.at).slice(0, 25).map((o) => o.id)
       : [];
 
-    const [injection] = await chrome.scripting.executeScript({
-      target: { tabId: target },
-      func: adapter.inPage,
-      args: [{ knownIds, yearsBack: settings.yearsBack, ...(adapter.options || {}) }],
-    });
+    // The shop may have sent the tab to a sign-in page on another host.
+    const tab = await chrome.tabs.get(target).catch(() => null);
+    if (!tab) throw new SyncError('closed');
+    if (tab.url && !appOwnsUrl(app, tab.url)) throw new SyncError('signin');
+
+    let injection;
+    try {
+      [injection] = await chrome.scripting.executeScript({
+        target: { tabId: target },
+        func: adapter.inPage,
+        args: [{ knownIds, yearsBack: settings.yearsBack, ...(adapter.options || {}) }],
+      });
+    } catch (e) {
+      throw scriptError(e);
+    }
     const result = injection?.result;
     if (!result) throw new SyncError('format', 'The page did not answer. Reload it and try again.');
     if (!result.ok) throw new SyncError(result.error, result.detail);
@@ -125,15 +152,29 @@ async function syncApp(id, { tabId, first = false } = {}) {
     }
     const { added, total } = await store.mergeOrders(id, list);
     await store.updateConnection(id, {
-      connected: true, syncing: false, complete: true, error: null,
+      connected: true, syncing: false, complete: true, error: null, errorCode: null,
+      needsLogin: false, loginTab: null,
       lastSync: Date.now(), lastAdded: added, count: total,
     });
     return { ok: true, added, total };
   } catch (e) {
     if (leaving.has(id)) return { ok: false, error: 'Disconnected.' };
+    if (e.code === 'signin') {
+      // Keep the shop's tab for you to sign in to, instead of closing it.
+      let loginTab = conn.loginTab || null;
+      if (interactive) {
+        loginTab = await showLoginTab(app, opened || target);
+        if (loginTab === opened) opened = null;
+      }
+      const message = loginTab
+        ? `Sign in to ${app.name} in the tab that just opened. Monetra reads your orders as soon as you are in.`
+        : explain(app, e);
+      await store.updateConnection(id, { syncing: false, error: message, errorCode: 'signin', needsLogin: true, loginTab });
+      return { ok: false, error: message, code: 'signin' };
+    }
     const message = explain(app, e);
     await store.updateConnection(id, { syncing: false, error: message, errorCode: e.code || 'error' });
-    return { ok: false, error: message };
+    return { ok: false, error: message, code: e.code || 'error' };
   } finally {
     clearInterval(keepAlive);
     running.delete(id);
@@ -141,11 +182,65 @@ async function syncApp(id, { tabId, first = false } = {}) {
   }
 }
 
+/** chrome.scripting failures, in words a person can act on. */
+function scriptError(e) {
+  const m = String(e?.message || e);
+  if (/cannot access|cannot be scripted|missing host permission/i.test(m)) {
+    return /chrome-error:\/\//i.test(m) ? new SyncError('network') : new SyncError('signin');
+  }
+  if (/no tab with id|tab was closed|frame with id .* (was removed|is showing error)|no frame/i.test(m)) return new SyncError('closed');
+  if (/error page/i.test(m)) return new SyncError('network');
+  return new SyncError('error', m);
+}
+
+// ------------------------------------------------------------------ sign in
+/**
+ * Put a tab of the shop in front of you: the one the sync used if it is still
+ * open, else a new one on the orders page (which sends you to sign in).
+ */
+async function showLoginTab(app, tabId) {
+  let tab = tabId ? await chrome.tabs.get(tabId).catch(() => null) : null;
+  if (tab) {
+    await chrome.tabs.update(tab.id, { active: true }).catch(() => {});
+  } else {
+    tab = await chrome.tabs.create({ url: app.syncUrl, active: true }).catch(() => null);
+  }
+  if (!tab) return null;
+  if (tab.windowId != null) chrome.windows.update(tab.windowId, { focused: true }).catch(() => {});
+  return tab.id;
+}
+
+async function openLogin(id) {
+  const app = appById(id);
+  if (!app?.syncUrl) return { ok: false, error: 'Unknown app.' };
+  if (!(await chrome.permissions.contains({ origins: app.origins }))) {
+    return { ok: false, error: `Connect ${app.name} first.` };
+  }
+  const { connections } = await store.load();
+  const loginTab = await showLoginTab(app, connections[id]?.loginTab);
+  await store.updateConnection(id, { needsLogin: true, loginTab });
+  return { ok: true };
+}
+
+/** Try every app that is waiting on a sign-in, quietly. */
+async function retryLogins() {
+  const { connections } = await store.load();
+  const waiting = APPS.filter((a) => a.ready && connections[a.id]?.connected && connections[a.id]?.needsLogin && !running.has(a.id));
+  const results = {};
+  for (const app of waiting) {
+    if (Date.now() - (lastLoginTry.get(app.id) || 0) < LOGIN_RETRY_GAP) continue;
+    lastLoginTry.set(app.id, Date.now());
+    results[app.id] = await syncApp(app.id);
+  }
+  return { ok: true, results };
+}
+
 function explain(app, e) {
   switch (e.code) {
     case 'signin': return `Sign in to ${app.name} in this browser, then sync again.`;
     case 'empty': return `${app.name} shows no orders here. If you have ordered before, sign in to ${app.name} in this browser, then sync again.`;
     case 'timeout': return `${app.name} took too long to load. Try again.`;
+    case 'closed': return `The ${app.name} tab was closed before Monetra finished reading. Try again.`;
     case 'network': return `Could not reach ${app.name}. Check your connection.`;
     case 'http': return `${app.name} refused the request (${e.message}). It may have changed; try again later.`;
     case 'format': return `${app.name} answered in a shape Monetra cannot read yet. ${e.message === 'format' ? '' : e.message}`.trim();
@@ -157,8 +252,13 @@ function explain(app, e) {
 function onOrdersPage(app, url) {
   try {
     const want = new URL(app.syncUrl), got = new URL(url);
-    return got.host === want.host && got.pathname.replace(/\/$/, '') === want.pathname.replace(/\/$/, '');
+    return appOwnsUrl(app, url) && got.pathname.replace(/\/$/, '') === want.pathname.replace(/\/$/, '');
   } catch { return false; }
+}
+
+/** Is this URL on one of the hosts you gave this app access to? */
+function appOwnsUrl(app, url) {
+  return appForUrl(url)?.id === app.id;
 }
 
 /**
@@ -171,7 +271,12 @@ async function findOrOpenTab(app, adapter) {
   const ready = tabs.find((t) => t.status === 'complete' && !t.discarded && (!adapter.pageOnly || onOrdersPage(app, t.url)));
   if (ready) return { id: ready.id, opened: false };
   const tab = await chrome.tabs.create({ url: app.syncUrl, active: false });
-  await waitForLoad(tab.id);
+  try {
+    await waitForLoad(tab.id);
+  } catch (e) {
+    chrome.tabs.remove(tab.id).catch(() => {}); // do not leave a stuck tab behind
+    throw e;
+  }
   return { id: tab.id, opened: true };
 }
 
@@ -210,16 +315,36 @@ async function disconnect(id) {
 // ---------------------------------------------------- refresh when you visit
 // Opening a connected shop is the moment its orders are freshest. We can only
 // see the URL of tabs whose site you granted, so nothing else is watched.
+// While an app waits on a sign-in, each new page in its tab is a chance that
+// you are now in, whatever the auto-sync setting says.
 chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
   if (info.status !== 'complete' || !tab.url) return;
   const app = appForUrl(tab.url);
   if (!app || !app.ready || running.has(app.id)) return;
-  if (ADAPTERS[app.id]?.pageOnly && !onOrdersPage(app, tab.url)) return;
+  const pageOk = !ADAPTERS[app.id]?.pageOnly || onOrdersPage(app, tab.url);
   const { connections, settings } = await store.load();
   const c = connections[app.id];
-  if (!settings.autoSync || !c?.connected || c.syncing) return;
+  if (!c?.connected || c.syncing) return;
+
+  if (c.needsLogin) {
+    if (!pageOk || /\/(login|signin|sign-in|ap\/|ax\/claim)/i.test(new URL(tab.url).pathname)) return;
+    if (Date.now() - (lastLoginTry.get(app.id) || 0) < LOGIN_RETRY_GAP) return;
+    lastLoginTry.set(app.id, Date.now());
+    syncApp(app.id, { tabId });
+    return;
+  }
+
+  if (!pageOk || !settings.autoSync) return;
   if (Date.now() - (c.lastSync || 0) < AUTO_SYNC_GAP) return;
   syncApp(app.id, { tabId });
+});
+
+// The sign-in tab closed: stop pointing at it.
+chrome.tabs.onRemoved.addListener(async (tabId) => {
+  const { connections } = await store.load();
+  for (const [id, c] of Object.entries(connections)) {
+    if (c.loginTab === tabId) await store.updateConnection(id, { loginTab: null });
+  }
 });
 
 // Access can also be removed from chrome://extensions; keep the card honest.

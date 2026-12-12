@@ -5,13 +5,14 @@ import { APPS, SAMPLE_APP } from '../../shared/apps.js';
 import { esc, num, ago, plural } from '../../shared/format.js';
 import { ICONS } from '../../shared/icons.js';
 import * as store from '../../shared/store.js';
-import { appTile, connectApp, syncApp, disconnectApp, loadSample, toast } from '../ui.js';
+import { appTile, connectApp, syncApp, openLogin, disconnectApp, loadSample, toast } from '../ui.js';
 import { transit } from '../charts.js';
 
 function cardState(app, c) {
   if (!app.ready) return { key: 'soon', chip: '<span class="chip plain">Coming soon</span>' };
   if (!c?.connected) return { key: 'off', chip: '<span class="chip">Not connected</span>' };
   if (c.syncing) return { key: 'busy', chip: '<span class="chip hl busy">Syncing</span>' };
+  if (c.needsLogin) return { key: 'err', login: true, chip: '<span class="chip err">Sign in needed</span>' };
   if (c.error) return { key: 'err', chip: '<span class="chip err">Needs attention</span>' };
   return { key: 'on', chip: '<span class="chip ok">Connected</span>' };
 }
@@ -40,8 +41,13 @@ function card(app, c) {
       actions = `<button class="btn sm" disabled><span class="spin">${ICONS.sync}</span>Syncing</button>`;
       break;
     case 'err':
-      body = `<span class="err-text">${esc(c.error)}</span>`;
-      actions = `<button class="btn sm" data-act="sync">${ICONS.sync}Try again</button><button class="btn link" data-act="disconnect">Disconnect</button>`;
+      if (st.login) {
+        body = `<span class="err-text">${esc(c.error || `Sign in to ${app.name} in this browser.`)}</span>`;
+        actions = `<button class="btn primary sm" data-act="login">Sign in to ${esc(app.name)}</button><button class="btn sm" data-act="sync">${ICONS.sync}I've signed in</button><button class="btn link" data-act="disconnect">Disconnect</button>`;
+      } else {
+        body = `<span class="err-text">${esc(c.error)}</span>`;
+        actions = `<button class="btn sm" data-act="sync">${ICONS.sync}Try again</button><button class="btn link" data-act="disconnect">Disconnect</button>`;
+      }
       break;
     default:
       body = `${plural(c.count || 0, 'order')} · synced ${ago(c.lastSync)}`;
@@ -101,6 +107,7 @@ export function renderConnections(root, { state }) {
     const app = APPS.find((a) => a.id === el.dataset.app);
     el.querySelector('[data-act="connect"]')?.addEventListener('click', () => connectApp(app));
     el.querySelector('[data-act="sync"]')?.addEventListener('click', () => syncApp(app));
+    el.querySelector('[data-act="login"]')?.addEventListener('click', () => openLogin(app));
     el.querySelector('[data-act="disconnect"]')?.addEventListener('click', () => disconnectApp(app));
   });
   root.querySelector('#sync-all')?.addEventListener('click', async () => {

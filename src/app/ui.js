@@ -61,6 +61,7 @@ export function appTile(id, size = '') {
   const app = appById(id);
   if (!app) return '';
   if (app.sample) return `<span class="tile ${size} sample" aria-hidden="true"></span>`;
+  if (app.logo) return `<span class="tile logo ${size}" aria-hidden="true"><img src="../../icons/logos/${app.logo}.png" alt="" width="128" height="128" /></span>`;
   return `<span class="tile ${size}" style="--c:${app.color}" aria-hidden="true">${esc(app.mono)}</span>`;
 }
 
@@ -116,21 +117,40 @@ export async function connectApp(app) {
     if (!granted) return toast(`No access given, so nothing was read from ${app.name}.`);
   }
   toast(`Reading your ${app.name} orders…`);
-  const res = await store.send({ type: 'connect', app: app.id });
+  const res = await ask({ type: 'connect', app: app.id });
   if (res?.ok) toast(`${app.name}: ${num(res.added)} new order${res.added === 1 ? '' : 's'}.`);
-  else if (res?.error) toast(res.error, { error: true });
+  else if (res?.error && !res.preview) toast(res.error, { error: true });
 }
 
 export async function syncApp(app) {
-  const res = await store.send({ type: 'sync', app: app.id });
+  toast(`Syncing ${app.name}…`);
+  const res = await ask({ type: 'sync', app: app.id });
   if (res?.ok) toast(`${app.name}: ${res.added ? `${num(res.added)} new` : 'up to date'}.`);
   else if (res?.error && !res.preview) toast(res.error, { error: true });
+}
+
+/** Bring the shop's tab up so you can sign in; Monetra syncs once you are in. */
+export async function openLogin(app) {
+  const res = await ask({ type: 'openLogin', app: app.id });
+  if (res?.ok) toast(`Sign in to ${app.name}, then come back here. Monetra syncs by itself.`);
+  else if (res?.error && !res.preview) toast(res.error, { error: true });
+}
+
+/** A message to the worker that never throws: a dead line becomes an error reply. */
+async function ask(msg) {
+  try {
+    return await store.send(msg);
+  } catch (e) {
+    const m = String(e?.message || e);
+    return { ok: false, error: /receiving end|context invalidated/i.test(m) ? 'Monetra was updated. Reload this page and try again.' : m };
+  }
 }
 
 export async function disconnectApp(app) {
   const what = app.sample ? 'Remove the sample data?' : `Disconnect ${app.name}? Monetra gives up access to the site and deletes its orders from this browser.`;
   if (!confirm(what)) return;
-  await store.send({ type: 'disconnect', app: app.id });
+  const res = await ask({ type: 'disconnect', app: app.id });
+  if (res && res.ok === false && res.error) return toast(res.error, { error: true });
   toast(app.sample ? 'Sample data removed.' : `${app.name} disconnected and its orders deleted.`);
 }
 

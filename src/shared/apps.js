@@ -2,9 +2,8 @@
 // Shared by the service worker, the Monetra page and the popup, so a name,
 // colour or origin is only ever written down once.
 //
-// Brand hues are used for identity only (a monogram tile, a line on the map),
-// No brand logos ship with the
-// extension.
+// Each app shows its real logo (icons/logos); the brand hue backs the map lines
+// and is the fallback monogram tile.
 
 export const CATEGORIES = {
   Food:      { label: 'Food',      color: '#da704d', glyph: 'bowl' },
@@ -20,56 +19,56 @@ export const CATEGORIES = {
 // checked against a live account; the card says so.
 export const APPS = [
   {
-    id: 'swiggy', name: 'Swiggy', mono: 'S', color: '#fc8019', category: 'Food',
+    id: 'swiggy', logo: 'swiggy', name: 'Swiggy', mono: 'S', color: '#fc8019', category: 'Food',
     note: 'Food and Instamart',
     origins: ['https://www.swiggy.com/*'],
     syncUrl: 'https://www.swiggy.com/my-account/orders',
     ready: true,
   },
   {
-    id: 'zomato', name: 'Zomato', mono: 'Z', color: '#e23744', category: 'Food',
+    id: 'zomato', logo: 'zomato', name: 'Zomato', mono: 'Z', color: '#e23744', category: 'Food',
     note: 'Delivery orders',
     origins: ['https://www.zomato.com/*'],
     syncUrl: 'https://www.zomato.com/',
     ready: true,
   },
   {
-    id: 'amazon', name: 'Amazon', mono: 'a', color: '#ff9900', category: 'Shopping',
+    id: 'amazon', logo: 'amazon', name: 'Amazon', mono: 'a', color: '#ff9900', category: 'Shopping',
     note: 'amazon.in, including Amazon Now',
     origins: ['https://www.amazon.in/*'],
     syncUrl: 'https://www.amazon.in/your-orders/orders',
     ready: true,
   },
   {
-    id: 'flipkart', name: 'Flipkart', mono: 'F', color: '#2874f0', category: 'Shopping',
+    id: 'flipkart', logo: 'flipkart', name: 'Flipkart', mono: 'F', color: '#2874f0', category: 'Shopping',
     note: 'Including Minutes',
     origins: ['https://www.flipkart.com/*'],
     syncUrl: 'https://www.flipkart.com/account/orders',
     ready: true, beta: true,
   },
   {
-    id: 'blinkit', name: 'Blinkit', mono: 'b', color: '#f8cb46', category: 'Groceries',
+    id: 'blinkit', logo: 'blinkit', name: 'Blinkit', mono: 'b', color: '#f8cb46', category: 'Groceries',
     note: 'Groceries in minutes',
     origins: ['https://blinkit.com/*'],
     syncUrl: 'https://blinkit.com/account/orders',
     ready: true, beta: true,
   },
   {
-    id: 'zepto', name: 'Zepto', mono: 'z', color: '#7b2ff7', category: 'Groceries',
+    id: 'zepto', logo: 'zepto', name: 'Zepto', mono: 'z', color: '#7b2ff7', category: 'Groceries',
     note: 'Groceries in minutes',
-    origins: ['https://www.zeptonow.com/*'],
+    origins: ['https://www.zeptonow.com/*', 'https://www.zepto.com/*'], // zeptonow.com now redirects to zepto.com
     syncUrl: 'https://www.zeptonow.com/account/orders',
     ready: true, beta: true,
   },
   {
-    id: 'jiomart', name: 'JioMart', mono: 'J', color: '#0a7dc2', category: 'Groceries',
+    id: 'jiomart', logo: 'jiomart', name: 'JioMart', mono: 'J', color: '#0a7dc2', category: 'Groceries',
     note: 'Groceries and more',
     origins: ['https://www.jiomart.com/*'],
     syncUrl: 'https://www.jiomart.com/customer/orderhistory',
     ready: true, beta: true,
   },
   {
-    id: 'myntra', name: 'Myntra', mono: 'M', color: '#ff3f6c', category: 'Fashion',
+    id: 'myntra', logo: 'myntra', name: 'Myntra', mono: 'M', color: '#ff3f6c', category: 'Fashion',
     note: 'Fashion orders',
     origins: ['https://www.myntra.com/*'],
     syncUrl: 'https://www.myntra.com/my/orders',

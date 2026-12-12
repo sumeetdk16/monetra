@@ -17,6 +17,7 @@
     "https://www.flipkart.com/*",
     "https://blinkit.com/*",
     "https://www.zeptonow.com/*",
+    "https://www.zepto.com/*",
     "https://www.jiomart.com/*",
     "https://www.myntra.com/*"
   ],
@@ -43,8 +44,9 @@
   "content_scripts": [
     {
       "matches": [
-        "http://localhost:8765/site/*",
-        "http://127.0.0.1:8765/site/*"
+        "http://localhost:8765/*",
+        "http://127.0.0.1:8765/*",
+        "https://monetra-jet.vercel.app/*"
       ],
       "js": [
         "src/bridge/site-bridge.js"

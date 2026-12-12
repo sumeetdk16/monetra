@@ -11,7 +11,7 @@ const hasChrome = typeof chrome !== 'undefined' && !!chrome?.storage?.local;
 export const IS_PREVIEW = !hasChrome;
 
 export const DEFAULT_SETTINGS = {
-  theme: 'auto',     // auto (follow the system) | light | dark
+  theme: 'light',    // light (like the website) | dark
   autoSync: true,    // refresh an app when you open it in a tab
   yearsBack: 2,      // how far back the first sync reads
   shareWithSite: true, // let the Monetra website (same browser) draw your spending
