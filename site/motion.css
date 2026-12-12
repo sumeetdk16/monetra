@@ -165,7 +165,7 @@ html .hero .eyebrow { margin-bottom: 46px; }
 }
 .slip::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  border: 16px solid transparent; border-image: url("stamp.png") 49 fill / 16px round;
+  border: 16px solid transparent; border-image: url("img/stamp.png") 49 fill / 16px round;
 }
 .slip header b, .slip .am b { color: #17181a; }
 
@@ -185,7 +185,7 @@ html .hero .eyebrow { margin-bottom: 46px; }
 #privacy .sb, html[data-theme] #privacy .sb,
 #privacy .rights, html[data-theme] #privacy .rights {
   --text: #17181a; --dim: #3d4046; --ink: #17181a; --surface: #fff; --accent-ink: #1f7a3d;
-  background: #fbfbfc url("lined.jpg") center / 100% 100% no-repeat; color: #17181a;
+  background: #fbfbfc url("img/lined.jpg") center / 100% 100% no-repeat; color: #17181a;
   border: 1px solid rgba(23, 24, 26, 0.12); border-radius: 6px; box-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.45);
 }
 #privacy .sb h3, #privacy .rights b { color: #17181a; }

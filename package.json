@@ -8,7 +8,8 @@
     "test": "node --test test/",
     "icons": "python3 scripts/make_icons.py",
     "preview": "python3 -m http.server 8765",
+    "zip": "node -e \"import('./scripts/zip-extension.js').then(m=>require('fs').writeFileSync('monetra.zip',m.zipExtension('.')))\"",
     "build": "node scripts/build-web.js",
-    "deploy": "npm run build && cd web && vercel deploy --prod --yes"
+    "deploy": "vercel deploy --prod --yes"
   }
 }

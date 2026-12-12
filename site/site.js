@@ -88,7 +88,7 @@ $$('[data-icon]').forEach((el) => { el.innerHTML = ICONS[el.dataset.icon] || '';
 // Real app logos live in site/logos (website only; the extension ships none).
 const LOGOS = new Set(['swiggy', 'instamart', 'zomato', 'amazon', 'flipkart', 'blinkit', 'zepto', 'jiomart', 'myntra']);
 const tile = (a, size = '') => LOGOS.has(a.id)
-  ? `<span class="tile logo ${size}" aria-hidden="true"><img src="logos/${a.id}.png" alt="" width="128" height="128" loading="lazy" decoding="async" /></span>`
+  ? `<span class="tile logo ${size}" aria-hidden="true"><img src="../icons/logos/${a.id}.png" alt="" width="128" height="128" loading="lazy" decoding="async" /></span>`
   : `<span class="tile ${size}" style="--c:${a.color}" aria-hidden="true">${esc(a.mono)}</span>`;
 const strip = [APPS[0], { id: 'instamart', name: 'Instamart', mono: 'I', color: '#5ac85a' }, ...APPS.slice(1)]
   .map((a) => `<li>${tile(a)}<span>${esc(a.name)}</span></li>`).join('');
@@ -253,7 +253,7 @@ function draw({ animate = true } = {}) {
     const app = appById(o.app);
     const items = o.items.map((it) => (it.qty > 1 ? `${it.qty}× ${it.name}` : it.name)).join(', ') || o.store;
     return `<span class="slip s${i + 1}">
-      <header>${foodOf(o, items) ? `<img class="food" src="food/${foodOf(o, items)}.jpg" alt="" width="44" height="44" loading="lazy" />` : app ? (app.sample ? '<span class="tile sm sample"></span>' : tile(app, 'sm')) : ''}<b>${esc(o.store)}</b><small>${date(o.at)}</small></header>
+      <header>${foodOf(o, items) ? `<img class="food" src="img/food/${foodOf(o, items)}.jpg" alt="" width="44" height="44" loading="lazy" />` : app ? (app.sample ? '<span class="tile sm sample"></span>' : tile(app, 'sm')) : ''}<b>${esc(o.store)}</b><small>${date(o.at)}</small></header>
       <span class="it">${esc(items)}</span>
       <span class="am"><span class="faint small">${esc(o.payment)}</span><b>${inr(o.net)}</b></span>
     </span>`;
@@ -367,7 +367,7 @@ draw();
   let padX = 0, padY = 0;
 
   const paperPhoto = new Image();
-  const paperReady = new Promise((ok, no) => { paperPhoto.onload = ok; paperPhoto.onerror = no; paperPhoto.src = 'paper.jpg'; });
+  const paperReady = new Promise((ok, no) => { paperPhoto.onload = ok; paperPhoto.onerror = no; paperPhoto.src = 'img/paper.jpg'; });
 
   // paint the plain sheet, then everything the section says, at k x CSS pixels
   function sheetImage(w, h, k) {
