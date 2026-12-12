@@ -44,7 +44,7 @@
 .btn::before { content: ""; position: absolute; z-index: -1; inset: 0; translate: -120% 0; skew: -20deg;
   background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%); transition: translate 0.7s var(--out); pointer-events: none; }
 .btn:hover:not(:disabled)::before { translate: 120% 0; }
-.btn.primary:hover:not(:disabled) { translate: 0 -3px; box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.35); }
+.btn.primary:hover:not(:disabled) { translate: 0 -3px; box-shadow: none; }
 .btn:not(.primary):hover:not(:disabled) { translate: 0 -2px; text-decoration-thickness: 4px; }
 .btn:active:not(:disabled) { translate: 0 0; scale: 0.96; transition-duration: 0.1s; }
 .btn .arr, .btn svg { transition: transform 0.3s var(--spring); }
@@ -67,7 +67,7 @@
 .notch-btn:hover { rotate: 25deg; scale: 1.1; }
 .notch-btn:active { scale: 0.88; }
 .notch-cta { position: relative; overflow: hidden; transition: opacity 0.2s, transform 0.2s, scale 0.3s var(--spring), box-shadow 0.3s; }
-.notch-cta:hover { opacity: 1; scale: 1.06; box-shadow: 0 6px 18px -6px var(--n-fg); }
+.notch-cta:hover { opacity: 1; scale: 1.06; box-shadow: none; }
 .notch-cta::after { content: ""; position: absolute; inset: 0; translate: -130% 0; skew: -20deg;
   background: linear-gradient(100deg, transparent 30%, rgba(128, 128, 128, 0.45) 50%, transparent 70%); animation: cta-shine 5s ease-in-out 2s infinite; }
 @keyframes cta-shine { 0%, 70% { translate: -130% 0; } 100% { translate: 130% 0; } }
@@ -84,7 +84,7 @@
 /* --------------------------------------------------- cards and panels */
 .card, .sb, .float, .slip, .track li, .acc details, .rights, .fl-total, .win, .vis-pile {
   transition: translate 0.45s var(--out), scale 0.45s var(--out), box-shadow 0.45s var(--out), background-color 0.3s, border-color 0.3s; }
-.card:hover, .sb:hover, .rights:hover { translate: 0 -6px; box-shadow: 0 26px 50px -22px rgba(0, 0, 0, 0.28); }
+.card:hover, .sb:hover, .rights:hover { translate: 0 -6px; box-shadow: none; }
 .steps li.card:hover { translate: 10px 0; box-shadow: none; }
 .slip:hover { translate: 0 -4px; }
 .slip { transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.25, 1.15), translate 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.25), rotate 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.25), box-shadow 0.45s var(--out); }
@@ -112,7 +112,7 @@
 
 /* floating chips in the hero react to the pointer */
 .float:hover { scale: 1.08; }
-.win:hover { box-shadow: 0 50px 80px -20px rgba(0, 0, 0, 0.28); }
+.win:hover { box-shadow: none; }
 .win-rail span { transition: scale 0.3s var(--spring), background-color 0.25s, color 0.25s; }
 .win-rail span:hover { scale: 1.18; color: var(--text); }
 .win-bar i { transition: scale 0.3s var(--spring); }
@@ -161,7 +161,7 @@ html .hero .eyebrow { margin-bottom: 46px; }
   --surface: #f4f4f2; --text: #17181a; --dim: #4a4d52; --faint: #75787e; --ink: #17181a; --hair-hi: rgba(23, 24, 26, 0.32);
   background: transparent; color: #17181a; border: 0; border-radius: 0; box-shadow: none;
   padding: 26px 30px; isolation: isolate;
-  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.35)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+  filter: none;
 }
 .slip::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
@@ -186,7 +186,7 @@ html .hero .eyebrow { margin-bottom: 46px; }
 #privacy .rights, html[data-theme] #privacy .rights {
   --text: #17181a; --dim: #3d4046; --ink: #17181a; --surface: #fff; --accent-ink: #1f7a3d;
   background: #fbfbfc url("img/lined.jpg") center / 100% 100% no-repeat; color: #17181a;
-  border: 1px solid rgba(23, 24, 26, 0.12); border-radius: 6px; box-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(23, 24, 26, 0.12); border-radius: 6px; box-shadow: none;
 }
 #privacy .sb h3, #privacy .rights b { color: #17181a; }
 #privacy .sb p, #privacy .rights li { color: #3d4046; }

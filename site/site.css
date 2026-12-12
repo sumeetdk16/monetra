@@ -27,7 +27,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 /* ---------------------------------------------------------------- hero */
 .hero { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 56px; align-items: center; padding: 140px 0 96px; }
 .eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
-.eyebrow { box-shadow: 0 4px 14px rgba(22, 24, 26, 0.08); padding: 7px 16px; font-size: 14px; font-weight: 700; border: 0; }
+.eyebrow { box-shadow: none; padding: 7px 16px; font-size: 14px; font-weight: 700; border: 0; }
 .hero h1 { margin: 22px 0 20px; font-size: clamp(52px, 7vw, 100px); }
 .hero-lede { font-size: 19px; line-height: 1.55; color: var(--dim); max-width: 54ch; }
 .hero-cta { margin-top: 30px; gap: 12px; }
@@ -41,7 +41,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 .win {
   margin: 0; position: relative; overflow: hidden; border-radius: 26px;
   background: var(--surface); border: 1px solid var(--hair);
-  box-shadow: 0 2px 6px rgba(22, 24, 26, 0.05), 0 50px 90px -40px rgba(22, 24, 26, 0.45), 0 30px 60px -30px rgba(16, 185, 129, 0.25);
+  box-shadow: none;
 }
 .win-bar { display: flex; align-items: center; gap: 7px; padding: 12px 16px; border-bottom: 1px solid var(--hair); background: var(--raised); }
 .win-bar i { width: 11px; height: 11px; border-radius: 50%; background: var(--hair-hi); }
@@ -290,8 +290,8 @@ html[data-theme="light"] {
   --glow-a: #cfe8bf; --glow-b: #e5d4ee; --glow-c: #f6dccd;
   --lilac: #be93d4;
   --heat-0: #e2ded6; --heat-1: #d3e8c7; --heat-2: #a9d493; --heat-3: #6e9e57; --heat-4: #3a6b2a;
-  --shadow-sm: 0 6px 18px rgba(23, 24, 26, 0.06);
-  --shadow: 0 14px 34px rgba(23, 24, 26, 0.09);
+  --shadow-sm: none;
+  --shadow: none;
 }
 html[data-theme="dark"] {
   --black: #121314; --surface: #1e1f21; --raised: #27282b;
@@ -303,8 +303,8 @@ html[data-theme="dark"] {
   --glow-a: #2f5233; --glow-b: #3a2d44; --glow-c: #47291f;
   --lilac: #be93d4;
   --heat-0: #2a2b2e; --heat-1: #2f5233; --heat-2: #3e7a3c; --heat-3: #6e9e57; --heat-4: #a9d493;
-  --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.3);
-  --shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+  --shadow-sm: none;
+  --shadow: none;
 }
 html { background: #3f9a63; }
 html[data-theme="dark"] { background: #0f2418; }
@@ -347,14 +347,14 @@ main { max-width: 1160px; }
 /* cards: borderless, big radius, soft shadow */
 .card, .vis.card, .win, .float, .acc details, .sb, .rights, .slip, .track li { border: 0; }
 .card, .vis.card { border-radius: 28px; box-shadow: var(--shadow); background: var(--surface); }
-.win { border-radius: 28px; box-shadow: 0 44px 70px rgba(23, 24, 26, 0.2); }
+.win { border-radius: 28px; box-shadow: none; }
 .win-bar { background: var(--raised); border-bottom: 0; }
 .win-bar i { background: rgba(23, 24, 26, 0.2); }
 .win-bar i:first-child, .win-bar i:nth-child(2), .win-bar i:nth-child(3) { background: rgba(23, 24, 26, 0.2); }
 .win-rail { background: #17181a; border-right: 0; border-radius: 0 20px 20px 0; }
 .win-rail span { color: rgba(255, 255, 255, 0.5); }
 .win-rail span.on { background: #fff; color: #17181a; }
-.float { box-shadow: 0 16px 30px rgba(23, 24, 26, 0.16); border-radius: 999px; }
+.float { box-shadow: none; border-radius: 999px; }
 .float .ic { background: var(--accent); color: var(--on-accent); }
 .wc-num { font-weight: 500; letter-spacing: -0.06em; }
 .feat-ic, .also .n, .sb-ic { background: var(--accent); color: var(--on-accent); border-radius: 16px; box-shadow: none; }
@@ -411,8 +411,8 @@ html[data-theme="dark"] .sb h3 { color: #f1efea; } html[data-theme="dark"] .sb p
 .hero .eyebrow .dot { background: #3e8e41; box-shadow: 0 0 0 4px rgba(62, 142, 65, 0.2); }
 .hero h1 { font-size: clamp(46px, 5.6vw, 84px); }
 .hero-cta { margin-top: 28px; }
-.win { box-shadow: 0 50px 90px -30px rgba(7, 20, 9, 0.7); }
-.float { box-shadow: 0 18px 36px -8px rgba(7, 20, 9, 0.5); }
+.win { box-shadow: none; }
+.float { box-shadow: none; }
 
 /* trust points now sit under the hero, beside the app ticker */
 .works .ticks { justify-content: center; margin-top: 22px; }
@@ -431,7 +431,7 @@ html[data-theme="dark"] .sb h3 { color: #f1efea; } html[data-theme="dark"] .sb p
 /* ---- hero: no panel of its own, the mat shows through ---- */
 .hero .float, .hero .glare { display: none; }
 .hero .tilt { transform: none; }
-.hero .win { box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.55); }
+.hero .win { box-shadow: none; }
 
 /* ---- sunlit cutting mat (mat.js) ---- */
 #mat { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; pointer-events: none; }
@@ -593,7 +593,7 @@ html[data-theme="dark"] .eyebrow {
   backdrop-filter: none; -webkit-backdrop-filter: none;
 }
 /* ticker pills: light cream, never black */
-html[data-theme="dark"] .track li { background: #f6f3ec; color: #111; --text: #111; border: 0; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); }
+html[data-theme="dark"] .track li { background: #f6f3ec; color: #111; --text: #111; border: 0; box-shadow: none; }
 html[data-theme="dark"] .sb h3 { color: #fafafa; }
 html[data-theme="dark"] .sb p { color: #d4d4d4; }
 html[data-theme="dark"] .win-bar { background: #080a08; }
@@ -646,8 +646,8 @@ html[data-theme="light"] {
   --hair: #e5e5e5; --hair-hi: #d4d4d4;
   --text: #0a0a0a; --dim: #404040; --faint: #525252;
   --accent-ink: #166534; --accent-soft: rgba(169, 212, 147, 0.35);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
-  --shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+  --shadow-sm: none;
+  --shadow: none;
   --heat-0: #e5e5e5;
 }
 html[data-theme] .blobs { display: none; }
@@ -792,7 +792,7 @@ html[data-theme="light"] .eyebrow, html[data-theme="light"] .hero .eyebrow {
 /* hero eyebrow: white box behind the label */
 .hero .eyebrow, html[data-theme="dark"] .hero .eyebrow, html[data-theme="light"] .hero .eyebrow {
   display: inline-block; background: #ffffff; color: #0a0a0a; opacity: 1;
-  padding: 8px 16px; border-radius: 6px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  padding: 8px 16px; border-radius: 6px; box-shadow: none;
 }
 
 /* hero eyebrow: refined badge */
@@ -803,7 +803,7 @@ html[data-theme="light"] .eyebrow, html[data-theme="light"] .hero .eyebrow {
   border: 1px solid rgba(255, 255, 255, 0.9);
   font-size: 11.5px; font-weight: 600; letter-spacing: 0.16em; line-height: 1;
   color: #13251a;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 1px 2px rgba(0, 0, 0, 0.18), 0 8px 24px rgba(0, 0, 0, 0.22);
+  box-shadow: none;
   -webkit-font-smoothing: antialiased;
 }
 .hero .eyebrow .dot, html[data-theme="dark"] .hero .eyebrow .dot, html[data-theme="light"] .hero .eyebrow .dot {
