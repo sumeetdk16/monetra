@@ -844,8 +844,11 @@ export function mountPaperCrumple(root, props = {}) {
       lastX = x;
       lastY = y;
       lastMove = now;
-      pointerX = clamp(x, 12, viewportWidth - 12);
-      pointerY = clamp(y, 12, viewportHeight - 12);
+      // keep the whole crumpled ball inside the canvas, or its edge slices it flat
+      const mx = Math.min(viewportWidth / 2 - 1, scale * 0.2 + 24);
+      const my = Math.min(viewportHeight / 2 - 1, scale * aspect * 0.4 + 24);
+      pointerX = clamp(x, mx, viewportWidth - mx);
+      pointerY = clamp(y, my, viewportHeight - my);
       const maxTilt = reduceMotion
         ? 0
         : THREE.MathUtils.degToRad(clamp(finite(options.current.dragRotation, 10), 0, 60));

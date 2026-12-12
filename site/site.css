@@ -857,9 +857,9 @@ html, body { overscroll-behavior: none; }
 .addr li + li { border-top: 1px solid var(--hair); }
 .addr span { color: var(--faint); font-weight: 600; font-size: 13px; }
 .addr code { justify-self: start; background: none; padding: 0; color: var(--text); }
-.copy { padding: 6px 12px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); font: 600 12.5px/1 var(--ui); cursor: pointer; transition: background 0.2s; }
-.copy:hover { background: color-mix(in srgb, var(--text) 13%, transparent); }
-.copy.done { background: var(--accent-soft); color: var(--accent-ink); }
+button.copy { padding: 6px 12px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); font: 600 12.5px/1 var(--ui); cursor: pointer; transition: background 0.2s; }
+button.copy:hover { background: color-mix(in srgb, var(--text) 13%, transparent); }
+button.copy.done { background: var(--accent-soft); color: var(--accent-ink); }
 .install-notes { grid-column: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .install-notes section { padding: 20px 22px; border-radius: 22px; background: var(--surface); box-shadow: var(--shadow-sm); }
 .install-notes h3 { margin: 0 0 6px; font: 700 16px/1.25 var(--display); letter-spacing: -0.01em; }

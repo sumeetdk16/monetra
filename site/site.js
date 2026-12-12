@@ -452,7 +452,7 @@ draw();
     padX = Math.max(0, Math.min(280, Math.floor((document.documentElement.clientWidth - box.width) / 2)));
     stage.style.inset = `-${padY}px -${padX}px`;
     await Promise.all([document.fonts.ready, paperReady]);
-    mod ||= await import('./crumple.js');
+    mod ||= await import('./crumple.js?v=2');
     const w = Math.round(box.width) - INSET * 2, h = Math.round(box.height) - INSET * 2;
     const k = Math.min(2, 2048 / w);
     handle = mod.mountPaperCrumple(stage, {
