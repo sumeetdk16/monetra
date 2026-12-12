@@ -114,6 +114,8 @@ export function line(points, { height = 170 } = {}) {
 // level, change rows through rounded 45° elbows, and every stop is a station.
 
 function roundedPath(pts, r) {
+  // Drop repeated points: a zero-length leg has no direction and gives NaN.
+  pts = pts.filter((p, i) => i === 0 || p[0] !== pts[i - 1][0] || p[1] !== pts[i - 1][1]);
   let d = `M${pts[0][0]},${pts[0][1]}`;
   for (let i = 1; i < pts.length - 1; i++) {
     const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
