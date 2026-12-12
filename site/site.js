@@ -341,8 +341,26 @@ const STORE_URL = '';
 if (STORE_URL) {
   $('#store-link').href = STORE_URL;
   $('#store-note').hidden = true;
+  $('#install').hidden = true; // the store installs it; no hand steps needed
   $$('[data-cta]').forEach((a) => { a.href = STORE_URL; });
 }
+
+// install guide: browsers won't open chrome:// links from a page, so copy them
+$$('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(b.dataset.copy);
+  } catch {
+    // no clipboard access: select the address so a keyboard copy works
+    const code = b.parentElement.querySelector('code');
+    getSelection().selectAllChildren(code);
+    b.textContent = /Mac/.test(navigator.platform) ? 'Press ⌘C' : 'Press Ctrl+C';
+    setTimeout(() => { b.textContent = 'Copy'; }, 2400);
+    return;
+  }
+  b.textContent = 'Copied';
+  b.classList.add('done');
+  setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1600);
+}));
 
 current = await askExtension();
 if (current.mode !== 'none') {
