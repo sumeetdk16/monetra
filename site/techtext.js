@@ -947,6 +947,11 @@ window.techText = techText;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var lines = Array.prototype.slice.call(document.querySelectorAll('[data-tt]'));
   var group = { current: 0, members: [], hover: null };
+  // measure with the real font, or the canvas is sized for the fallback and the headline jumps
+  var fontsIn = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  var guard = new Promise(function (ok) { setTimeout(ok, 1200); });
+  Promise.race([fontsIn, guard]).then(start);
+  function start() {
   lines.forEach(function (el, i) {
     var cs = getComputedStyle(el);
     var text = el.textContent.trim();
@@ -977,4 +982,5 @@ window.techText = techText;
   }
   last = window.innerWidth;
   window.addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(refit, 80); }, { passive: true });
+  }
 })();

@@ -21,7 +21,7 @@ for (const f of readdirSync(join(root, 'site'))) {
   // folders (logos/) and binary files are copied as they are
   if (!/\.(html|js|css)$/.test(f)) { cpSync(join(root, 'site', f), join(out, f), { recursive: true }); continue; }
   let s = readFileSync(join(root, 'site', f), 'utf8');
-  if (/\.(html|js|css)$/.test(f)) s = s.replaceAll('../src/', './src/').replaceAll('../icons/', './icons/');
+  if (/\.(html|js|css)$/.test(f)) s = s.replaceAll('../src/', './src/').replaceAll('../icons/', './icons/').replaceAll('../fonts/', './fonts/');
   writeFileSync(join(out, f), s);
 }
 // the downloadable extension: web/ for the deployed site, site/ for local preview

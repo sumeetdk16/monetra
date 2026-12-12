@@ -66,7 +66,7 @@ export function renderOrders(root, { state, ui, rerender }) {
   let t;
   q.addEventListener('input', () => {
     clearTimeout(t);
-    t = setTimeout(() => { f.q = q.value; f.limit = 60; rerender().then(() => { const n = root.querySelector('#q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }); }, 180);
+    t = setTimeout(() => { f.q = q.value; f.limit = 60; rerender(); }, 180);
   });
   root.querySelectorAll('[data-f]').forEach((el) => el.addEventListener('change', () => {
     f[el.dataset.f] = el.value;

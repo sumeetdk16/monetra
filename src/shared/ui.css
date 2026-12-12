@@ -13,25 +13,25 @@
   font-family: "DM Sans";
   src: url("../../fonts/dm-sans-var-latin.woff2") format("woff2");
   font-weight: 100 1000;
-  font-display: swap;
+  font-display: block;
 }
 @font-face {
   font-family: "Bricolage Grotesque";
   src: url("../../fonts/bricolage-grotesque-var-latin.woff2") format("woff2");
   font-weight: 200 800;
-  font-display: swap;
+  font-display: block;
 }
 @font-face {
   font-family: "Plus Jakarta Sans";
   src: url("../../fonts/plus-jakarta-sans-var-latin.woff2") format("woff2");
   font-weight: 200 800;
-  font-display: swap;
+  font-display: block;
 }
 @font-face {
   font-family: "Inter Tight";
   src: url("../../fonts/inter-tight-var-latin.woff2") format("woff2");
   font-weight: 100 900;
-  font-display: swap;
+  font-display: block;
 }
 
 /* ------------------------------------------------------------ light (default) */

@@ -38,7 +38,7 @@
 /* the slide/blur/fade itself is animated by "animated content" in site.js */
 
 /* -------------------------------------------------------------- buttons */
-.btn { position: relative; overflow: hidden; isolation: isolate; will-change: transform;
+.btn { position: relative; overflow: hidden; isolation: isolate;
   transition: transform 0.35s var(--spring), box-shadow 0.3s var(--out), background-color 0.25s, color 0.25s, border-color 0.25s, opacity 0.25s; }
 /* shine sweep */
 .btn::before { content: ""; position: absolute; z-index: -1; inset: 0; translate: -120% 0; skew: -20deg;

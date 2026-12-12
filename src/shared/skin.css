@@ -226,3 +226,12 @@ html:not([data-theme="dark"]) .conn { background: #f4f2ee; }
 .conn .chip.ok { background: var(--accent-soft); }
 
 @media (max-width: 900px) { .board { gap: 0 24px; } }
+
+/* ------------------------------------------------ repaint without blinking
+   #view.settled is set when the same page is drawn again (a sync landed, a
+   filter changed, the theme flipped). Entrances belong to arriving on a page,
+   so none replay here. Looping animations (wires, spinners, live dots) stay. */
+.settled .page, .settled .page .card, .settled .page .stat-tile, .settled .page .privacy > div,
+.settled .page .view-head, .settled .page .overview-head, .settled .page .toolbar,
+.settled .board, .settled .conn,
+.settled .bars .bar, .settled .line .trend, .settled .heatmap .hm { animation: none !important; }

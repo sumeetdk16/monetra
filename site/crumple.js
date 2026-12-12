@@ -304,7 +304,7 @@ export function mountPaperCrumple(root, props = {}) {
     root.style.setProperty('--pc-image-height', `${initialHeight * initialScale}px`);
     let renderer;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
+      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'low-power' });
     } catch (error) {
       setStatus('error');
       options.current.onError?.(error instanceof Error ? error : new Error('WebGL is unavailable.'));
@@ -462,7 +462,7 @@ export function mountPaperCrumple(root, props = {}) {
     light.castShadow = shadow;
     // Monetra: a finer shadow map; at 1024 spread over the whole canvas each
     // texel was wider than the small facets of the ball
-    light.shadow.mapSize.set(2048, 2048);
+    light.shadow.mapSize.set(1024, 1024);
     light.shadow.bias = -0.0002;
     light.shadow.normalBias = 0.6;
     light.shadow.radius = 3;
@@ -711,7 +711,7 @@ export function mountPaperCrumple(root, props = {}) {
       camera.position.z = viewportHeight / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.setSize(viewportWidth, viewportHeight, false);
       const reach = Math.max(viewportWidth, viewportHeight);
       const angle = THREE.MathUtils.degToRad(finite(lightAngle, -35));

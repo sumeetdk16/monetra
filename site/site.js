@@ -131,7 +131,12 @@ function lightBand() {
   const p = Math.min(1, Math.max(0, (innerHeight * 0.85 - r.top) / (innerHeight * 0.5)));
   words.forEach((w, i) => w.classList.toggle('lit', calm || i < Math.round(p * words.length)));
 }
-addEventListener('scroll', lightBand, { passive: true });
+let bandQueued = false;
+addEventListener('scroll', () => {
+  if (bandQueued) return;
+  bandQueued = true;
+  requestAnimationFrame(() => { bandQueued = false; lightBand(); });
+}, { passive: true });
 lightBand();
 
 // ------------------------------------------------- accordion, smoothly
@@ -188,11 +193,15 @@ function askExtension(timeout = 900) {
 }
 
 let current = null;
+let drawnSig = '';
+const sigOf = (c) => `${c.mode}|${c.orders?.length ?? 0}|${JSON.stringify(c.connections ?? {})}|${c.orders?.reduce((t, o) => t + (o.net || 0), 0) ?? 0}`;
 // later pushes (a sync finishing while the page is open) redraw in place
 addEventListener('message', (e) => {
   // (also when sharing was off and has just been switched back on)
   if (e.source === window && e.data?.source === 'monetra-ext' && e.data.type === 'data' && current) {
-    current = { mode: 'live', ...e.data };
+    const next = { mode: 'live', ...e.data };
+    if (sigOf(next) === drawnSig) return; // the same data again: leave the page alone
+    current = next;
     draw({ animate: false });
   } else if (e.source === window && e.data?.source === 'monetra-ext' && e.data.type === 'hello' && !e.data.allowed && current?.mode === 'live') {
     // sharing switched off while the page is open: take your data off screen
@@ -203,6 +212,7 @@ addEventListener('message', (e) => {
 
 // ------------------------------------------------------------------- draw
 function draw({ animate = true } = {}) {
+  drawnSig = sigOf(current);
   const live = current.mode === 'live' && current.orders.length > 0;
   const all = live ? current.orders : generateSample();
   const range = periodRange('year');
@@ -362,11 +372,26 @@ $$('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
   setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1600);
 }));
 
-current = await askExtension();
-if (current.mode !== 'none') {
-  $$('[data-cta]').forEach((a) => { a.textContent = 'Open your spending'; a.href = '#yours'; });
+// The page used to wait on the extension (up to 0.9s) before drawing anything,
+// so the hero sat empty and then popped in. Now it waits only briefly for a
+// quick answer; if the extension is slower, the page draws sample data and
+// swaps to yours in place, without replaying the entrance.
+current = { mode: 'none' };
+{
+  const asked = askExtension();
+  const quick = await Promise.race([asked, new Promise((ok) => setTimeout(ok, 220))]);
+  const apply = (res) => {
+    current = res;
+    if (res.mode !== 'none') $$('[data-cta]').forEach((a) => { a.textContent = 'Open your spending'; a.href = '#yours'; });
+  };
+  if (quick) apply(quick);
+  draw();
+  if (!quick) asked.then((res) => {
+    if (res.mode === 'none') return;
+    apply(res);
+    draw({ animate: false });
+  });
 }
-draw();
 
 
 // ------------------------------------------------- closing sheet of paper
@@ -439,7 +464,8 @@ draw();
     word(btn, '#f6f3ec');
     const fine = close.querySelector('.fine');
     if (!fine.hidden) word(fine, 'rgba(17, 17, 17, 0.55)');
-    return c.toDataURL('image/png');
+    // toBlob encodes off the main thread; toDataURL froze the page for ~100ms+
+    return new Promise((ok, no) => c.toBlob((b) => (b ? ok(URL.createObjectURL(b)) : no(new Error('sheet encode failed'))), 'image/png'));
   }
 
   let mod = null, handle = null, timer = 0, lastW = 0;
@@ -454,9 +480,10 @@ draw();
     await Promise.all([document.fonts.ready, paperReady]);
     mod ||= await import('./crumple.js?v=2');
     const w = Math.round(box.width) - INSET * 2, h = Math.round(box.height) - INSET * 2;
-    const k = Math.min(2, 2048 / w);
+    const k = Math.min(1.5, 1600 / w);
+    const sheetUrl = await sheetImage(w, h, k);
     handle = mod.mountPaperCrumple(stage, {
-      src: sheetImage(w, h, k),
+      src: sheetUrl,
       alt: 'Track smart. Spend wise.',
       width: w, height: h,
       // React Bits "Paper Crumple" customize config
@@ -474,7 +501,9 @@ draw();
   new IntersectionObserver((entries, io) => {
     if (!entries.some((e) => e.isIntersecting)) return;
     io.disconnect();
-    build().catch((e) => { console.error(e); fail(); });
+    // let the page finish loading and painting first; this is the heaviest thing on it
+    const later = window.requestIdleCallback || ((f) => setTimeout(f, 300));
+    later(() => build().catch((e) => { console.error(e); fail(); }), { timeout: 1500 });
     new ResizeObserver(() => {
       clearTimeout(timer);
       timer = setTimeout(() => { if (Math.abs(close.clientWidth - lastW) > 8) build().catch((e) => { console.error(e); fail(); }); }, 250);

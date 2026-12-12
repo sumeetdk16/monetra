@@ -118,12 +118,13 @@
     // phones: the URL bar grows and shrinks the height while scrolling; ignore small changes
     if (w && nw === w && Math.abs(nh - h) < 150) return;
     w = nw; h = nh;
-    dpr = Math.min(window.devicePixelRatio || 1, nw < 700 ? 1.25 : 1.5);
+    dpr = Math.min(window.devicePixelRatio || 1, nw < 700 ? 1 : 1.25);
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
     dirty = true;
-    if (calm) draw(performance.now());
+    // resizing clears the canvas; repaint in the same task so it never shows black
+    draw(performance.now());
   }
 
   function draw(now) {
@@ -149,7 +150,9 @@
     }
     var scrolled = (window.scrollY || 0) !== lastScroll;
     // slow ambient drift needs ~30fps; scrolling and theme changes get every frame
-    if (dirty || scrolled || now - lastDraw > 33) draw(now);
+    // scrolling used to redraw every frame; the bands drift slowly, so ~30fps looks the same
+    // and leaves the GPU free for the page (the paper sheet's WebGL shares it)
+    if ((dirty && now - lastDraw > 16) || (scrolled && now - lastDraw > 30) || now - lastDraw > 40) draw(now);
   }
 
   function start() {
@@ -162,7 +165,7 @@
   new MutationObserver(function () {
     darkTo = root.dataset.theme === 'dark' ? 1 : 0;
     if (calm) { dark = darkTo; draw(performance.now()); }
-    else dirty = true;
+    else { dirty = true; draw(performance.now()); }
   }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
   addEventListener('resize', resize, { passive: true });
@@ -170,7 +173,7 @@
   canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); stop(); fallback(); });
 
   resize();
-  if (calm) draw(performance.now()); else start();
+  if (!calm) start();
   root.classList.add('mat-on');
 
   function fallback() {
