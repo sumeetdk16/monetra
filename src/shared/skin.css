@@ -1,0 +1,120 @@
+/* Monetra skin: the website's look, for the extension's own pages.
+   Loaded after ui.css / app.css / popup.css. It re-tokens them to match
+   site/site.css: a sunlit green cutting-mat ground (mat.js, or a flat green
+   grid without WebGL), ink-black pills, borderless white cards with big radii,
+   matcha / lilac / peach accents, and medium-weight display type. */
+
+html[data-theme="light"] {
+  --black: #ece9e3; --surface: #ffffff; --raised: #e4e0d8;
+  --hair: rgba(23, 24, 26, 0.1); --hair-hi: rgba(23, 24, 26, 0.18);
+  --text: #17181a; --dim: #45463f; --faint: #5c5d58;
+  --accent: #a9d493; --on-accent: #17181a; --accent-ink: #3a6b2a;
+  --accent-soft: rgba(169, 212, 147, 0.3); --accent-glow: rgba(169, 212, 147, 0.5);
+  --paper: #17181a;
+  --glow-a: #cfe8bf; --glow-b: #e5d4ee; --glow-c: #f6dccd;
+  --lilac: #be93d4;
+  --heat-0: #e2ded6; --heat-1: #d3e8c7; --heat-2: #a9d493; --heat-3: #6e9e57; --heat-4: #3a6b2a;
+  --shadow-sm: 0 6px 18px rgba(23, 24, 26, 0.06);
+  --shadow: 0 14px 34px rgba(23, 24, 26, 0.09);
+  --on-mat: #0d1a11;       /* type that sits straight on the green */
+  --on-mat-dim: rgba(13, 26, 17, 0.78);
+  --n-bg: #0a0a0a; --n-fg: #fafafa; --n-dim: #a1a1aa; --n-chip: #262626;
+}
+html[data-theme="dark"] {
+  --black: #121314; --surface: #1e1f21; --raised: #27282b;
+  --hair: rgba(241, 239, 234, 0.1); --hair-hi: rgba(241, 239, 234, 0.18);
+  --text: #f1efea; --dim: #c4c3bd; --faint: #9a9992;
+  --accent: #a9d493; --on-accent: #17181a; --accent-ink: #b9dda3;
+  --accent-soft: rgba(169, 212, 147, 0.16);
+  --paper: #f1efea;
+  --glow-a: #2f5233; --glow-b: #3a2d44; --glow-c: #47291f;
+  --lilac: #be93d4;
+  --heat-0: #2a2b2e; --heat-1: #2f5233; --heat-2: #3e7a3c; --heat-3: #6e9e57; --heat-4: #a9d493;
+  --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.3);
+  --shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+  --on-mat: #f1efea;
+  --on-mat-dim: rgba(241, 239, 234, 0.8);
+  --n-bg: #e5e5e5; --n-fg: #09090b; --n-dim: #52525b; --n-chip: #d4d4d8;
+}
+
+/* ------------------------------------------------------------ the mat */
+html { background: #3f9a63; }
+html[data-theme="dark"] { background: #0f2418; }
+body { background: transparent; min-height: 100vh; }
+#mat { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; pointer-events: none; }
+html.mat-fallback {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.22) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-attachment: fixed;
+}
+html.mat-fallback[data-theme="dark"] {
+  background-image:
+    linear-gradient(rgba(140, 200, 125, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(140, 200, 125, 0.08) 1px, transparent 1px);
+}
+*::-webkit-scrollbar-thumb { border-color: transparent; background-clip: padding-box; }
+
+/* ------------------------------------------------------------ type */
+h1, h2, h3 { font-family: var(--display); }
+.view-head h1, .app-head h1 { font-weight: 500; letter-spacing: -0.045em; line-height: 1.02; color: var(--on-mat); }
+.big { font-weight: 500; letter-spacing: -0.06em; color: var(--on-mat); }
+.big .cur { color: var(--on-mat-dim); }
+.sect-title { color: var(--on-mat); font-weight: 700; }
+.sect-title .faint, .view-head .faint, .toolbar .faint { color: var(--on-mat-dim); }
+.lede, .sub, .foot-note, .overview-head .sub { color: var(--on-mat-dim); }
+.overview-head .sample-flag { color: var(--on-mat); }
+.num, .stat-tile b, .kv b { font-weight: 600; letter-spacing: -0.05em; }
+.micro { font-weight: 700; }
+.eyebrow { background: rgba(255, 255, 255, 0.78); color: #17181a; border: 0; box-shadow: none; backdrop-filter: blur(8px); }
+
+/* ------------------------------------------------------------ buttons: ink pills */
+.btn { border-radius: 999px; font-weight: 700; }
+.btn.primary, .btn.dark { background: var(--text); color: var(--black); border-color: var(--text); box-shadow: none; }
+.btn.primary:hover:not(:disabled), .btn.dark:hover:not(:disabled) { background: var(--text); color: var(--black); opacity: 0.92; box-shadow: none; transform: translateY(-1px); }
+.btn.ghost:hover:not(:disabled) { background: var(--raised); }
+.btn:not(.primary):not(.dark):not(.ghost):not(.link):not(.danger) { background: var(--surface); border-color: transparent; box-shadow: var(--shadow-sm); }
+.seg { border: 0; box-shadow: var(--shadow-sm); }
+.chip.ok { background: var(--accent-soft); color: var(--accent-ink); }
+.toggle input:checked + .switch { background: var(--accent); }
+.switch::after { background: #fff; }
+::selection { background: var(--accent); color: var(--on-accent); }
+:focus-visible { outline-color: var(--text); }
+header.bar :focus-visible { outline-color: var(--n-fg); }
+
+/* ------------------------------------------------------------ the bar: a black pill */
+header.bar {
+  background: var(--n-bg); color: var(--n-fg); border: 0;
+  box-shadow: 0 14px 30px -12px rgba(7, 20, 9, 0.55); backdrop-filter: none;
+}
+.brand .name { color: var(--n-fg); font: 800 17px/1 var(--ui); letter-spacing: -0.02em; text-transform: none; }
+.brand .name small { color: var(--n-dim); font-weight: 500; margin-top: 4px; }
+.nav-item { color: var(--n-dim); }
+.nav-item:hover { background: var(--n-chip); color: var(--n-fg); }
+.nav-item.active { background: var(--n-fg); color: var(--n-bg); }
+header.bar .round { background: transparent; border: 0; color: var(--n-dim); }
+header.bar .round:hover { background: var(--n-chip); color: var(--n-fg); }
+
+/* ------------------------------------------------------------ cards: borderless, big radius, soft shadow */
+.card, .stat-tile, .month, .lines-card, .empty { border: 0; background: var(--surface); box-shadow: var(--shadow); }
+.card, .stat-tile { border-radius: 28px; }
+.map-card { background: radial-gradient(circle, var(--dot, rgba(23, 24, 26, 0.12)) 1.1px, transparent 1.3px) 0 0 / 22px 22px, var(--surface); }
+.cap .ic, .line-row .glyph { border-radius: 14px; }
+.cap .ic { background: var(--accent); color: var(--on-accent); }
+.pill-select { background-color: var(--text); color: var(--black); }
+.tile.logo { box-shadow: 0 0 0 1px rgba(23, 24, 26, 0.08); }
+input[type="text"], input[type="search"], input[type="date"], select, textarea { border-color: transparent; box-shadow: var(--shadow-sm); }
+input:focus, select:focus, textarea:focus { border-color: var(--text); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+/* ------------------------------------------------------------ popup */
+.topbar .name { color: var(--on-mat); font: 800 17px/1 var(--ui); letter-spacing: -0.02em; text-transform: none; }
+.topbar .ver, .privacy-note { color: var(--on-mat-dim); }
+.month .total { font-weight: 500; letter-spacing: -0.06em; }
+.spark i { background: var(--heat-2); }
+.spark i.today { background: var(--text); }
+.delta.down { color: var(--accent-ink); }
+
+/* chips that sit straight on the mat need a surface of their own */
+.lede .chip, .sub .chip, .view-head .chip { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+.lede .chip.hl, .sub .chip.hl { color: var(--hl-text); }
