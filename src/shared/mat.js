@@ -56,7 +56,7 @@
     '  band = smoothstep(0.10, 0.90, band);',
 
     '  vec3 litL = vec3(0.250, 0.580, 0.380), shL = vec3(0.180, 0.450, 0.320);',
-    '  vec3 litD = vec3(0.105, 0.270, 0.175), shD = vec3(0.058, 0.165, 0.115);',
+    '  vec3 litD = vec3(0.090, 0.090, 0.090), shD = vec3(0.039, 0.039, 0.039);',
     '  vec3 col = mix(mix(shL, litL, band), mix(shD, litD, band), uDark);',
     '  float grain = 0.5 * noise(px * 0.9) + 0.5 * noise(px * 2.3 + 11.0);',
     '  col *= 0.985 + 0.03 * grain;',
