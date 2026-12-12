@@ -34,6 +34,7 @@ async function render() {
   const lines = [...APPS.filter((a) => connections[a.id]?.connected), ...(connections.sample?.connected ? [appById('sample')] : [])];
   const connectedReal = APPS.filter((a) => connections[a.id]?.connected).length;
   document.getElementById('sync').disabled = !connectedReal;
+  document.body.classList.toggle('none-connected', !connectedReal);
 
   main.innerHTML = all.length ? `
     <section class="month">
@@ -53,13 +54,23 @@ async function render() {
     </section>
     <p class="privacy-note">Everything here lives only in this browser.</p>` : `
     <div class="empty">
-      <b>Track Smart. Spend Wise.</b>
-      <div class="logo-strip">${APPS.map((a) => appTile(a.id, '', { tip: true })).join('')}</div>
-      <p>Connect your food, grocery and shopping apps and see where your money goes. Read-only, and it never leaves this browser.</p>
-      <button class="btn primary" id="connect">Connect an app</button>
+      <p class="empty-kicker ${APPS.some((a) => connections[a.id]?.connected && connections[a.id]?.needsLogin) ? 'wait' : connectedReal ? 'some' : ''}"><i aria-hidden="true"></i>${kicker(connections, connectedReal)}</p>
+      <h2><span>Track Smart.</span> <span>Spend Wise.</span></h2>
+      <div class="logo-row">${APPS.map((a) => appTile(a.id, '', { tip: true })).join('')}</div>
+      <p class="empty-copy">Connect your food, grocery and shopping apps to see where your money goes.</p>
+      <ul class="facts"><li>Read-only</li><li>Stays in this browser</li><li>No account</li></ul>
+      <button class="btn primary wide" id="connect">Connect an app<span aria-hidden="true">→</span></button>
     </div>`;
 
   main.querySelector('#connect')?.addEventListener('click', () => openPocket('#/connections'));
+}
+
+/** The empty card's first line: what is actually going on, in a few words. */
+function kicker(connections, n) {
+  if (!n) return 'Nothing connected yet';
+  const waiting = APPS.find((a) => connections[a.id]?.connected && connections[a.id]?.needsLogin);
+  if (waiting) return `${waiting.name} is waiting for you to sign in`;
+  return `${plural(n, 'app')} connected · no orders yet`;
 }
 
 async function openPocket(hash = '#/overview') {
