@@ -178,7 +178,12 @@ async function syncApp(id, { tabId, first = false, interactive = false } = {}) {
   } finally {
     clearInterval(keepAlive);
     running.delete(id);
-    if (opened) chrome.tabs.remove(opened).catch(() => {});
+    // A quiet tab we opened goes away again, unless you switched to it (to
+    // sign in, say): closing it then would look like the shop crashed.
+    if (opened) {
+      const t = await chrome.tabs.get(opened).catch(() => null);
+      if (t && !t.active) chrome.tabs.remove(opened).catch(() => {});
+    }
   }
 }
 
@@ -222,15 +227,22 @@ async function openLogin(id) {
   return { ok: true };
 }
 
-/** Try every app that is waiting on a sign-in, quietly. */
+/**
+ * Try every app that is waiting on a sign-in, quietly. This runs each time
+ * you come back to Monetra or open the popup, so it only reads from a tab of
+ * the shop you already have open: opening one here put a fresh Blinkit or
+ * Zepto tab up on every focus while you were still signed out.
+ */
 async function retryLogins() {
   const { connections } = await store.load();
   const waiting = APPS.filter((a) => a.ready && connections[a.id]?.connected && connections[a.id]?.needsLogin && !running.has(a.id));
   const results = {};
   for (const app of waiting) {
     if (Date.now() - (lastLoginTry.get(app.id) || 0) < LOGIN_RETRY_GAP) continue;
+    const tab = await findReadyTab(app, ADAPTERS[app.id]);
+    if (!tab) continue;
     lastLoginTry.set(app.id, Date.now());
-    results[app.id] = await syncApp(app.id);
+    results[app.id] = await syncApp(app.id, { tabId: tab.id });
   }
   return { ok: true, results };
 }
@@ -266,9 +278,13 @@ function appOwnsUrl(app, url) {
  * Readers that call the site's own order route can use any tab of the site;
  * page readers need its orders page, so they get one of their own.
  */
-async function findOrOpenTab(app, adapter) {
+async function findReadyTab(app, adapter) {
   const tabs = await chrome.tabs.query({ url: app.origins });
-  const ready = tabs.find((t) => t.status === 'complete' && !t.discarded && (!adapter.pageOnly || onOrdersPage(app, t.url)));
+  return tabs.find((t) => t.status === 'complete' && !t.discarded && (!adapter?.pageOnly || onOrdersPage(app, t.url))) || null;
+}
+
+async function findOrOpenTab(app, adapter) {
+  const ready = await findReadyTab(app, adapter);
   if (ready) return { id: ready.id, opened: false };
   const tab = await chrome.tabs.create({ url: app.syncUrl, active: false });
   try {

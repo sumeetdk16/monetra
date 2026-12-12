@@ -13,6 +13,9 @@ import { makeOrder, normalizePayment, normalizeStatus, parseAmount } from '../sh
 export async function inPage({ knownIds = [], maxPages = 60 } = {}) {
   const known = new Set(knownIds);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  // Signed out, zomato.com shows "Log in" / "Sign up" in its header.
+  const signedOut = () => [...document.querySelectorAll('a, button, [role="button"], span, p')]
+    .some((e) => e.offsetParent && /^(log ?in|sign ?up)$/i.test((e.textContent || '').trim()));
   const out = [];
   let totalPages = 1;
   for (let page = 1; page <= Math.min(totalPages, maxPages); page++) {
@@ -26,16 +29,20 @@ export async function inPage({ knownIds = [], maxPages = 60 } = {}) {
       return { ok: false, error: 'network', detail: String(e) };
     }
     if (res.status === 401 || res.status === 403) return { ok: false, error: 'signin' };
-    if (!res.ok) return { ok: false, error: 'http', detail: `HTTP ${res.status}` };
+    if (!res.ok) return signedOut() ? { ok: false, error: 'signin' } : { ok: false, error: 'http', detail: `HTTP ${res.status}` };
     let json;
-    try { json = await res.json(); } catch { return { ok: false, error: 'format', detail: 'Response was not JSON' }; }
+    try { json = await res.json(); } catch {
+      return signedOut() ? { ok: false, error: 'signin' } : { ok: false, error: 'format', detail: 'Response was not JSON' };
+    }
 
     const section = json?.sections?.SECTION_USER_ORDER_HISTORY;
     if (!section) return page === 1 ? { ok: false, error: 'signin' } : { ok: true, orders: out };
     // Signed out, this route still answers 200 with an empty history, the same
-    // as an account with no orders. On a first read, say so instead of
-    // reporting a clean sync of nothing.
-    if (page === 1 && !known.size && !Number(section.count)) return { ok: false, error: 'empty' };
+    // as an account with no orders. Tell the two apart by the page's header,
+    // so a signed-out read opens the sign-in flow instead of "no orders".
+    if (page === 1 && !known.size && !Number(section.count)) {
+      return { ok: false, error: signedOut() ? 'signin' : 'empty' };
+    }
     totalPages = Number(section.totalPages) || 1;
     const ids = (section.entities || []).flatMap((e) => e.entity_ids || []);
     const entities = json?.entities?.ORDER || {};

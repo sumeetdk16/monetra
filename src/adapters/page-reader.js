@@ -82,7 +82,12 @@ export async function inPage(opts = {}) {
     return out;
   }
 
-  /** The biggest group of same-shaped siblings that each look like an order. */
+  /**
+   * The biggest group of same-shaped siblings that each look like an order.
+   * innerText forces layout, and asking it of every element on a heavy page
+   * (Blinkit, Zepto) can freeze or crash the tab; so filter on textContent,
+   * which costs nothing, and ask innerText only of the few that pass.
+   */
   function findCards() {
     let best = null;
     for (const el of document.body.querySelectorAll('*')) {
@@ -96,6 +101,8 @@ export async function inPage(opts = {}) {
       for (const list of groups.values()) {
         if (list.length < 2 && !(list.length === 1 && el.children.length === 1)) continue;
         const hits = list.filter((c) => {
+          const raw = c.textContent || '';
+          if (raw.length > 6000 || !hasMoney(raw)) return false;
           const t = c.innerText || '';
           return t.length < 2500 && hasMoney(t) && hasDate(t);
         });
@@ -127,9 +134,13 @@ export async function inPage(opts = {}) {
   }
 
   // 1. wait for the list (or a sign-in wall, or an honest "no orders yet")
+  // Blinkit and Zepto sign in with a phone number and OTP in a modal, and send
+  // a signed-out visit to the orders page back to the home page.
+  const visible = (sel) => [...document.querySelectorAll(sel)].some((e) => e.offsetParent);
   const signinWall = () =>
     /login|signin|sign-in|auth/i.test(location.pathname) ||
-    (!!document.querySelector('input[type="password"], input[autocomplete="one-time-code"]')) ||
+    location.pathname.replace(/\/$/, '') === '' ||
+    visible('input[type="password"], input[autocomplete="one-time-code"], input[type="tel"]') ||
     /\b(log ?in|sign ?in)\b.{0,40}\b(to (view|see) (your )?orders|continue)\b/i.test(document.body.innerText || '');
   const emptyText = () => /\b(no (past |previous )?orders|haven'?t (placed|ordered)|you have not (placed|ordered)|start shopping)\b/i.test(document.body.innerText || '');
   let cards = [];
