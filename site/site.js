@@ -350,7 +350,6 @@ $('#pile').addEventListener('click', (e) => {
 const STORE_URL = '';
 if (STORE_URL) {
   $('#store-link').href = STORE_URL;
-  $('#store-note').hidden = true;
   $('#install').hidden = true; // the store installs it; no hand steps needed
   $$('[data-cta]').forEach((a) => { a.href = STORE_URL; });
 }
@@ -463,7 +462,7 @@ current = { mode: 'none' };
     x.beginPath(); x.roundRect((bb.left - ox) * k, (bb.top - oy) * k, bb.width * k, bb.height * k, bb.height * k / 2); x.fill();
     word(btn, '#f6f3ec');
     const fine = close.querySelector('.fine');
-    if (!fine.hidden) word(fine, 'rgba(17, 17, 17, 0.55)');
+    if (fine && !fine.hidden) word(fine, 'rgba(17, 17, 17, 0.55)');
     // toBlob encodes off the main thread; toDataURL froze the page for ~100ms+
     return new Promise((ok, no) => c.toBlob((b) => (b ? ok(URL.createObjectURL(b)) : no(new Error('sheet encode failed'))), 'image/png'));
   }
