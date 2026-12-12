@@ -53,7 +53,8 @@ async function render() {
     <p class="privacy-note">Everything here lives only in this browser.</p>` : `
     <div class="empty">
       <b>Track Smart. Spend Wise.</b>
-      <p>Connect Swiggy, Zomato or Amazon and see where your money goes. Read-only, and it never leaves this browser.</p>
+      <div class="logo-strip">${APPS.map((a) => appTile(a.id, '', { tip: true })).join('')}</div>
+      <p>Connect your food, grocery and shopping apps and see where your money goes. Read-only, and it never leaves this browser.</p>
       <button class="btn primary" id="connect">Connect an app</button>
     </div>`;
 
