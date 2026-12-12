@@ -37,17 +37,18 @@ async function render() {
 
   main.innerHTML = all.length ? `
     <section class="month">
-      <span class="micro">${MONTHS_LONG[now.getMonth()]} so far</span>
+      <div class="month-top"><span class="micro">${MONTHS_LONG[now.getMonth()]} so far</span>${delta != null ? `<span class="delta ${delta > 0 ? 'up' : 'down'}" title="vs ${MONTHS[(now.getMonth() + 11) % 12]} to date">${delta > 0 ? '↑' : '↓'} ${Math.abs(Math.round(delta * 100))}%</span>` : ''}</div>
       <div class="total"><span class="cur">₹</span>${inr(thisM.spent).slice(1)}</div>
-      <div class="meta">${plural(thisM.orders, 'order')}${delta != null ? ` · <span class="delta ${delta > 0 ? 'up' : 'down'}">${delta > 0 ? '↑' : '↓'} ${Math.abs(Math.round(delta * 100))}%</span> vs ${MONTHS[(now.getMonth() + 11) % 12]} to date` : ''}</div>
-      <div class="spark">${strip.map((s, i) => `<i class="${i === 29 ? 'today' : ''}" style="height:${(s.v / max) * 100}%" data-tip="${inr(s.v)}" data-sub="${s.d.getDate()} ${MONTHS[s.d.getMonth()]}"></i>`).join('')}</div>
+      <div class="meta">${plural(thisM.orders, 'order')}${thisM.orders ? ` · avg ${inr(thisM.spent / thisM.orders)}` : ''}</div>
+      <div class="spark">${strip.map((s, i) => `<i class="${i === 29 ? 'today' : ''}" style="height:${Math.max(6, (s.v / max) * 100)}%" data-tip="${inr(s.v)}" data-sub="${s.d.getDate()} ${MONTHS[s.d.getMonth()]}"></i>`).join('')}</div>
+      <div class="spark-axis"><span>30 days ago</span><span>Today</span></div>
     </section>
     <section>
-      <p class="micro" style="margin:0 4px 6px">Apps · ${connectedReal} of ${APPS.length} connected</p>
+      <p class="micro sect">Apps · ${connectedReal} of ${APPS.length} connected</p>
       <div class="lines-card"><ul class="lines">${lines.map((a) => {
         const c = connections[a.id];
         const state = c.syncing ? '<span class="chip hl busy">Syncing</span>' : c.needsLogin ? '<span class="chip err">Sign in</span>' : c.error ? '<span class="chip err">Check</span>' : `<span class="faint">${ago(c.lastSync)}</span>`;
-        return `<li>${appTile(a.id, 'sm')}<b class="grow">${a.name}</b><span class="faint">${num(c.count || 0)}</span>${state}</li>`;
+        return `<li>${appTile(a.id, 'sm')}<span class="grow"><b>${a.name}</b><small>${plural(c.count || 0, 'order')}</small></span>${state}</li>`;
       }).join('') || '<li class="faint">No apps connected yet.</li>'}</ul></div>
     </section>
     <p class="privacy-note">Everything here lives only in this browser.</p>` : `
