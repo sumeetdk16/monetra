@@ -81,7 +81,7 @@ export const APPS = [
     id: 'jiomart', logo: 'jiomart', name: 'JioMart', mono: 'J', color: '#0a7dc2', category: 'Groceries',
     note: 'Groceries and more',
     origins: ['https://www.jiomart.com/*'],
-    syncUrl: 'https://www.jiomart.com/customer/orderhistory',
+    syncUrl: 'https://www.jiomart.com/profile/orders', // moved from /customer/orderhistory (now a 404) in Dec 2026
     site: 'https://www.jiomart.com/',
     ready: true, beta: true,
   },

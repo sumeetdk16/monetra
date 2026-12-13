@@ -29,6 +29,23 @@ const checks = [
   ['COD', orders[2]?.payment === 'Cash / COD'],
   ['items read', orders[0]?.items.some((i) => i.name === 'Brown Bread')],
 ];
+
+// The same reader on two more pages, each in its own frame.
+async function runOn(src) {
+  const fr = document.createElement('iframe');
+  fr.src = src;
+  fr.style.cssText = 'width:800px;height:300px';
+  document.body.append(fr);
+  await new Promise((r) => fr.addEventListener('load', r));
+  const go = new fr.contentWindow.Function(`return (${inPage.toString()})`)();
+  return go({ knownIds: [], yearsBack: 2, settleMs: 200, maxRounds: 3, waitMs: 2500 });
+}
+const moved = await runOn('fixtures/not-found.html');
+checks.push(['moved page: notfound', moved.ok === false && moved.error === 'notfound']);
+checks.push(['moved page: follows My Orders', /\/fixtures\/profile\/orders\.html$/.test(moved.href || '')]);
+const empty = await runOn('fixtures/profile/orders.html');
+checks.push(['empty account: 0 orders, header/footer ignored', empty.ok === true && empty.orders.length === 0]);
+
 const failed = checks.filter(([, ok]) => !ok);
 out.textContent = (failed.length ? 'FAIL' : 'PASS') + '\n' + checks.map(([n, ok]) => `${ok ? '✓' : '✗'} ${n}`).join('\n') + '\n\n' + JSON.stringify(orders, null, 1);
 </script></body></html>

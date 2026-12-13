@@ -133,21 +133,31 @@ async function syncApp(id, { tabId, first = false, interactive = false } = {}) {
     if (!tab) throw new SyncError('closed');
     if (tab.url && !appOwnsUrl(app, tab.url)) throw new SyncError('signin');
 
-    let injection;
-    try {
-      let timer;
-      [injection] = await Promise.race([
-        chrome.scripting.executeScript({
-          target: { tabId: target },
-          func: adapter.inPage,
-          args: [{ knownIds, yearsBack: settings.yearsBack, ...(adapter.options || {}) }],
-        }),
-        new Promise((_, reject) => { timer = setTimeout(() => reject(new SyncError('timeout')), READ_TIMEOUT); }),
-      ]).finally(() => clearTimeout(timer));
-    } catch (e) {
-      throw e instanceof SyncError ? e : scriptError(e);
+    const read = async () => {
+      let injection;
+      try {
+        let timer;
+        [injection] = await Promise.race([
+          chrome.scripting.executeScript({
+            target: { tabId: target },
+            func: adapter.inPage,
+            args: [{ knownIds, yearsBack: settings.yearsBack, ...(adapter.options || {}) }],
+          }),
+          new Promise((_, reject) => { timer = setTimeout(() => reject(new SyncError('timeout')), READ_TIMEOUT); }),
+        ]).finally(() => clearTimeout(timer));
+      } catch (e) {
+        throw e instanceof SyncError ? e : scriptError(e);
+      }
+      return injection?.result;
+    };
+    let result = await read();
+    // The shop moved its orders page (JioMart did): its "page not found"
+    // screen still links to "My Orders", so follow that once and read again.
+    if (result?.error === 'notfound' && result.href && appOwnsUrl(app, result.href)) {
+      await chrome.tabs.update(target, { url: result.href });
+      await waitForLoad(target, app, result.href);
+      result = await read();
     }
-    const result = injection?.result;
     if (!result) throw new SyncError('format', 'The page did not answer. Reload it and try again.');
     if (!result.ok) throw new SyncError(result.error, result.detail);
 
@@ -194,7 +204,7 @@ async function syncApp(id, { tabId, first = false, interactive = false } = {}) {
     const message = explain(app, e);
     // The page answered (no orders, an odd shape, a refusal): sign-in is not
     // what stands in the way, so stop showing "Sign in needed".
-    const answered = ['empty', 'format', 'http'].includes(e.code);
+    const answered = ['empty', 'format', 'http', 'notfound'].includes(e.code);
     await store.updateConnection(id, {
       syncing: false, error: message, errorCode: e.code || 'error',
       ...(answered ? { needsLogin: false, loginTab: null } : {}),
@@ -278,6 +288,7 @@ function explain(app, e) {
     case 'empty':
       if (app.id === 'zomato') return 'You look signed in, but zomato.com returned no order history. Zomato has removed order history from its website, so it may not be readable here any more.';
       return `${app.name} shows no orders here. If you have ordered before, sign in to ${app.name} in this browser, then sync again.`;
+    case 'notfound': return `${app.name} has moved its orders page and Monetra could not find the new one. Send us a note from the Feedback page.`;
     case 'timeout': return `${app.name} took too long to load. Try again.`;
     case 'reloaded': return `${app.name} reloaded the page while Monetra was reading it. Try again.`;
     case 'closed': return `The ${app.name} tab was closed before Monetra finished reading. Try again.`;
@@ -331,13 +342,19 @@ async function findOrOpenTab(app, adapter) {
  * seconds more. The readers wait for their own data from there (the page
  * reader watches for the order list to draw), so starting early is safe.
  */
-function waitForLoad(tabId, app) {
+function waitForLoad(tabId, app, want) {
+  // `want`: a page we just sent the tab to. Until the tab is on it, a
+  // "complete" or an answer from the page before does not count.
+  const samePath = (u) => {
+    if (!want) return true;
+    try { return new URL(u).pathname.replace(/\/$/, '') === new URL(want).pathname.replace(/\/$/, ''); } catch { return false; }
+  };
   return new Promise((resolve, reject) => {
     let finished = false;
     const timer = setTimeout(() => done(new SyncError('timeout')), TAB_TIMEOUT);
-    function onUpdated(id, info) {
+    function onUpdated(id, info, tab) {
       if (id !== tabId) return;
-      if (info.status === 'complete') done();
+      if (info.status === 'complete' && samePath(tab.url)) done();
       else if (app) probe();
     }
     function done(err) {
@@ -362,13 +379,13 @@ function waitForLoad(tabId, app) {
           target: { tabId },
           func: () => (document.readyState === 'loading' ? '' : location.href),
         });
-        if (r?.result && appOwnsUrl(app, r.result)) done();
+        if (r?.result && appOwnsUrl(app, r.result) && samePath(r.result)) done();
       } catch { /* not there yet */ }
       asking = false;
     }
     const poll = app ? setInterval(probe, 400) : null;
     chrome.tabs.onUpdated.addListener(onUpdated);
-    chrome.tabs.get(tabId).then((t) => t.status === 'complete' && done(), () => done(new SyncError('timeout')));
+    chrome.tabs.get(tabId).then((t) => t.status === 'complete' && samePath(t.url) && done(), () => done(new SyncError('timeout')));
   });
 }
 

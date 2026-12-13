@@ -149,13 +149,40 @@ export async function inPage(opts = {}) {
     return [...out];
   }
 
+  // The page's own content, without its header, footer and menus: those
+  // carry a "My Orders" link and offer prices on every page of the site, which
+  // made an empty orders page look like one that failed to draw.
+  const CHROME = 'header, footer, nav, [role="banner"], [role="contentinfo"], [role="navigation"]';
+  const inContent = (el) => !el.closest(CHROME);
+  function contentText() {
+    const body = document.body.cloneNode(true);
+    body.querySelectorAll(`${CHROME}, script, style, noscript`).forEach((e) => e.remove());
+    // Join text nodes with a space: textContent runs "the page" and the next
+    // line together into "the pageTry", which no word match can see.
+    const parts = [];
+    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) parts.push(n.textContent);
+    return clean(parts.join(' '));
+  }
+  /** Links to orders in the content, other than this very page. */
+  const contentOrderLinks = () => [...document.querySelectorAll('a[href*="/order"]')]
+    .filter((a) => inContent(a) && a.pathname.replace(/\/$/, '') !== location.pathname.replace(/\/$/, ''));
+
+  /** A "page not found" screen: the shop has moved its orders page. */
+  const notFound = () => /\b(page not found|(couldn['’]?t|could not|can['’]?t|cannot) find (the|this) page|page (you are looking for |you requested )?(does not|doesn['’]?t) exist|404)\b/i.test(contentText());
+  /** Where the site's own "My Orders" link points now. */
+  function ordersLink() {
+    const a = [...document.querySelectorAll('a[href]')]
+      .find((l) => /^(my )?orders?$/i.test(clean(l.textContent)) && l.pathname.replace(/\/$/, '') !== location.pathname.replace(/\/$/, ''));
+    return a && a.origin === location.origin ? a.href : null;
+  }
+
   /** What the page showed, for an error a person can send back to us. */
   function describe() {
-    const text = document.body.innerText || '';
+    const text = contentText();
     MONEY.lastIndex = 0;
     const prices = (text.match(MONEY) || []).length;
-    const orderLinks = document.querySelectorAll('a[href*="/order"]').length;
-    return `on ${location.host}${location.pathname} (${prices} prices, ${orderLinks} order links, ${hasDate(text) ? 'dates' : 'no dates'} seen)`;
+    return `on ${location.host}${location.pathname} (${prices} prices, ${contentOrderLinks().length} order links, ${hasDate(text) ? 'dates' : 'no dates'} seen)`;
   }
 
   function read(card) {
@@ -200,16 +227,18 @@ export async function inPage(opts = {}) {
     // empty list before believing either.
     if (late(2000) && signinWall()) return { ok: false, error: 'signin' };
     if (late(2000) && emptyText()) return { ok: true, orders: [] };
+    if (late(2000) && notFound()) return { ok: false, error: 'notfound', href: ordersLink() };
     await changed(800);
   }
   if (!cards.length) {
     if (signinWall()) return { ok: false, error: 'signin' };
     if (emptyText()) return { ok: true, orders: [] };
-    // Signed in, on the orders page, and not one price or order link on it
-    // after waiting: an account with nothing ordered yet, worded in a way we
-    // did not expect. That is 0 orders, not an error.
+    if (notFound()) return { ok: false, error: 'notfound', href: ordersLink() };
+    // Signed in, on the orders page, and not one price or order link in its
+    // content after waiting: an account with nothing ordered yet, worded in a
+    // way we did not expect. That is 0 orders, not an error.
     MONEY.lastIndex = 0;
-    if (!MONEY.test(document.body.innerText || '') && !document.querySelector('a[href*="/order"]')) {
+    if (!MONEY.test(contentText()) && !contentOrderLinks().length) {
       return { ok: true, orders: [] };
     }
     return { ok: false, error: 'format', detail: `Could not find a list of orders ${describe()}.` };
