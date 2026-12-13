@@ -2,7 +2,7 @@
 
 **Your Money. Your Mantra.** · *Track Smart. Spend Wise.*
 
-Monetra is a browser extension that brings your spending from food, grocery and shopping apps into one dashboard: Swiggy, Swiggy Instamart, Zomato, Amazon, Flipkart, Blinkit, Zepto, JioMart, Myntra and Meesho.
+Monetra is a browser extension that brings your spending from food, grocery and shopping apps into one dashboard: Swiggy, Zomato, Amazon, Flipkart, Blinkit, Zepto, JioMart and Myntra.
 
 It reads your order history the way you would, from the apps you are already signed in to, and keeps everything in this browser. There is no account, no server and no analytics.
 
@@ -87,8 +87,7 @@ Monetra is not affiliated with any of the apps it reads.
 
 | App | Status | How it reads |
 | --- | --- | --- |
-| Swiggy (food) | Written, not yet verified | `GET /dapi/order/all?order_id=<last>` (JSON, paged), food orders only |
-| Swiggy Instamart | Beta, not yet verified | Same route as Swiggy, grocery (DASH / Instamart) orders only; shares the swiggy.com permission |
+| Swiggy | Written, not yet verified | `GET /dapi/order/all?order_id=<last>` (JSON, paged). Instamart orders are not listed on swiggy.com, only in the app |
 | Zomato | Written, not yet verified | `GET /webroutes/user/orders?page=N` (JSON) |
 | Amazon.in | Written, not yet verified | `/your-orders/orders?timeFilter=year-YYYY&startIndex=N` (HTML, read by visible text) |
 | Flipkart (incl. Minutes) | Beta, not yet verified | Orders page, read by the page reader |
@@ -96,7 +95,6 @@ Monetra is not affiliated with any of the apps it reads.
 | Zepto | Beta, not yet verified | Orders page, read by the page reader |
 | JioMart | Beta, not yet verified | Orders page, read by the page reader |
 | Myntra | Beta, not yet verified | Orders page, read by the page reader |
-| Meesho | Beta, not yet verified | Orders page (`/my-orders`), read by the page reader |
 
 None of these are public APIs. Field names come from shapes the sites have returned before, and they are read defensively. To check an app, sign in, open DevTools → Network on its orders page, and compare the response with its adapter in `src/adapters/`.
 

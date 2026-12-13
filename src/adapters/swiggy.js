@@ -1,6 +1,8 @@
-// Swiggy: food orders. Instamart (src/adapters/instamart.js) reads the same
-// route and keeps the grocery orders this one leaves out, so each order lands
-// under one app only.
+// Swiggy: food orders, plus any Instamart orders this route lists.
+//
+// Instamart has no card of its own: swiggy.com does not list Instamart orders
+// (Dec 2026, checked against an account with several), they show only in the
+// Swiggy app. Any that do come back here are filed as Groceries.
 //
 // Reads the same order-history endpoint the "My Account → Orders" page uses,
 // from inside a swiggy.com tab, so it carries the cookies of the account you
@@ -13,12 +15,8 @@
 import { makeOrder, normalizePayment, normalizeStatus, parseAmount } from '../shared/orders.js';
 
 /** Runs inside the swiggy.com tab. Must not reference anything outside itself. */
-export async function inPage({ knownIds = [], maxPages = 80, only = '' } = {}) {
+export async function inPage({ knownIds = [], maxPages = 80 } = {}) {
   const known = new Set(knownIds);
-  // only: 'food' or 'groceries' keeps one side of the account. Instamart rows
-  // carry a DASH / INSTAMART type, or the store name "Instamart".
-  const isGrocery = (o) => /instamart|dash|grocer|minis/i.test(
-    [o.order_type, o.business_type, o.cart_type, o.restaurant_type, o.restaurant_name, o.store_name].filter(Boolean).join(' '));
   const out = [];
   let lastId = '';
   for (let page = 0; page < maxPages; page++) {
@@ -43,7 +41,6 @@ export async function inPage({ knownIds = [], maxPages = 80, only = '' } = {}) {
     for (const o of orders) {
       const id = String(o.order_id ?? o.orderId ?? '');
       if (!id) continue;
-      if (only && isGrocery(o) !== (only === 'groceries')) continue;
       if (known.has(id)) sawKnown = true;
       out.push({
         id,
@@ -67,9 +64,6 @@ export async function inPage({ knownIds = [], maxPages = 80, only = '' } = {}) {
   }
   return { ok: true, orders: out };
 }
-
-// The Swiggy card keeps food; Instamart has its own card.
-export const options = { only: 'food' };
 
 export function normalize(r) {
   const groceries = /instamart|dash|grocer|minis/i.test(`${r.type} ${r.store}`);

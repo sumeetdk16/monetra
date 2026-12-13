@@ -12,7 +12,6 @@
 // register it here, and flip `ready: true` for it in src/shared/apps.js.
 
 import * as swiggy from './swiggy.js';
-import * as instamart from './instamart.js';
 import * as zomato from './zomato.js';
 import * as amazon from './amazon.js';
 import * as flipkart from './flipkart.js';
@@ -20,9 +19,8 @@ import * as blinkit from './blinkit.js';
 import * as zepto from './zepto.js';
 import * as jiomart from './jiomart.js';
 import * as myntra from './myntra.js';
-import * as meesho from './meesho.js';
 
-// Swiggy, Instamart, Zomato and Amazon call the order-history route each site uses.
+// Swiggy, Zomato and Amazon call the order-history route each site uses.
 // The rest read the site's own orders page through page-reader.js
 // (`pageOnly`), so the worker opens that exact page before injecting.
-export const ADAPTERS = { swiggy, instamart, zomato, amazon, flipkart, blinkit, zepto, jiomart, myntra, meesho };
+export const ADAPTERS = { swiggy, zomato, amazon, flipkart, blinkit, zepto, jiomart, myntra };

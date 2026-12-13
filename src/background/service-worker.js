@@ -41,8 +41,17 @@ class SyncError extends Error {
 }
 
 // A worker that wakes up has no sync in flight, whatever storage says.
+// It also drops apps Monetra no longer reads (Meesho and Instamart, whose
+// websites do not list orders), so no card is left pointing at nothing.
 (async () => {
   const { connections } = await store.load();
+  for (const id of Object.keys(connections)) {
+    if (!appById(id)) {
+      await store.removeAppOrders(id);
+      await store.updateConnection(id, null);
+      delete connections[id];
+    }
+  }
   for (const [id, c] of Object.entries(connections)) {
     if (c.syncing) await store.updateConnection(id, { syncing: false, ...(c.error ? {} : { error: 'Sync was interrupted. Try again.' }) });
   }
@@ -168,7 +177,7 @@ async function syncApp(id, { tabId, first = false, interactive = false } = {}) {
     for (const raw of result.orders) {
       try { list.push(adapter.normalize(raw)); } catch { /* skip a row we cannot read */ }
     }
-    const { added, total } = await store.mergeOrders(id, list, { replaces: adapter.replaces });
+    const { added, total } = await store.mergeOrders(id, list);
     await store.updateConnection(id, {
       connected: true, syncing: false, complete: true, error: null, errorCode: null,
       needsLogin: false, loginTab: null,
@@ -397,8 +406,8 @@ async function disconnect(id) {
   // keep the mark while a sync of this app is still in flight (it checks it)
   const release = () => (running.has(id) ? setTimeout(release, 1000) : leaving.delete(id));
   setTimeout(release, 3000);
-  // Swiggy and Instamart share swiggy.com: while the other is still
-  // connected, keep the site permission it needs.
+  // If another card shares this site, keep the permission while it is
+  // still connected.
   const { connections } = await store.load();
   const stillUsed = new Set(sharesOrigin(app).filter((a) => connections[a.id]?.connected).flatMap((a) => a.origins));
   const origins = app.origins.filter((o) => !stillUsed.has(o));
@@ -420,7 +429,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
   const apps = appsForUrl(tab.url).filter((a) => a.ready && !running.has(a.id));
   if (!apps.length) return;
   const { connections, settings } = await store.load();
-  // One site can serve more than one card (swiggy.com: Swiggy and Instamart).
+  // One site can serve more than one card.
   for (const app of apps) {
     const pageOk = !ADAPTERS[app.id]?.pageOnly || onOrdersPage(app, tab.url);
     const c = connections[app.id];

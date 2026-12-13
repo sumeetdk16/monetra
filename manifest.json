@@ -19,8 +19,7 @@
     "https://www.zeptonow.com/*",
     "https://www.zepto.com/*",
     "https://www.jiomart.com/*",
-    "https://www.myntra.com/*",
-    "https://www.meesho.com/*"
+    "https://www.myntra.com/*"
   ],
   "background": {
     "service_worker": "src/background/service-worker.js",
