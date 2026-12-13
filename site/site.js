@@ -90,7 +90,7 @@ const LOGOS = new Set(['swiggy', 'instamart', 'zomato', 'amazon', 'flipkart', 'b
 const tile = (a, size = '') => LOGOS.has(a.id)
   ? `<span class="tile logo ${size}" aria-hidden="true"><img src="../icons/logos/${a.id}.png" alt="" width="128" height="128" loading="lazy" decoding="async" /></span>`
   : `<span class="tile ${size}" style="--c:${a.color}" aria-hidden="true">${esc(a.mono)}</span>`;
-const strip = [APPS[0], { id: 'instamart', name: 'Instamart', mono: 'I', color: '#5ac85a' }, ...APPS.slice(1)]
+const strip = APPS
   .map((a) => `<li>${tile(a)}<span>${esc(a.name)}</span></li>`).join('');
 $('#apps').innerHTML = strip + strip.replace(/<li>/g, '<li aria-hidden="true">');
 $('#win-rail').innerHTML = ['pocket', 'orders', 'connections', 'settings'].map((k, i) => `<span class="${i ? '' : 'on'}">${ICONS[k]}</span>`).join('');

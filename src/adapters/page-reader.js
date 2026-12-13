@@ -20,14 +20,32 @@ import { makeOrder, normalizePayment, normalizeStatus, parseAmount } from '../sh
  * reference anything outside itself; everything app-specific arrives in opts.
  */
 export async function inPage(opts = {}) {
-  const { knownIds = [], yearsBack = 2, maxRounds = 40, settleMs = 1200, waitMs = 20000, budgetMs = 60000 } = opts;
+  const { knownIds = [], yearsBack = 2, maxRounds = 40, settleMs = 1500, waitMs = 20000, budgetMs = 60000 } = opts;
   // Time limits, not counts: a tab left in the background for a while gets its
   // timers slowed to about once a minute, and 25 short waits became 25 minutes
   // of "Syncing".
   const started = Date.now();
   const late = (ms) => Date.now() - started > ms;
   const known = new Set(knownIds);
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  /**
+   * Wait until the page draws something new, or `ms` at most. A fixed sleep
+   * paid its full length every round even when the next orders were already
+   * on screen, and background tabs stretch timers to a second or more; a
+   * MutationObserver wakes us the moment the list grows, timers or not.
+   * Only nodes that carry a price count, so a loading spinner appearing does
+   * not pass for "the next orders are in".
+   */
+  const changed = (ms) => new Promise((resolve) => {
+    let timer;
+    const obs = new MutationObserver((recs) => {
+      for (const r of recs) {
+        for (const n of r.addedNodes) if (/₹|rs\.?\s?\d/i.test(n.textContent || '')) return done();
+      }
+    });
+    function done() { obs.disconnect(); clearTimeout(timer); resolve(); }
+    obs.observe(document.body, { childList: true, subtree: true });
+    timer = setTimeout(done, ms);
+  });
   const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
   const now = new Date();
   const cutoff = new Date(now.getFullYear() - yearsBack, 0, 1).getTime();
@@ -173,12 +191,16 @@ export async function inPage(opts = {}) {
   // Sites write "haven’t" with a curly apostrophe; match either.
   const emptyText = () => /\b(no (past |previous |recent )?orders?( yet| found| placed)?|haven['’]?t (placed|ordered|made)|have not (placed|ordered|made)|not (placed|made) any orders?|start shopping|order something)\b/i.test(document.body.innerText || '');
   let cards = [];
-  for (let i = 0; i < 25 && !late(waitMs); i++) {
+  // Bounded by time, not by count: the wait below returns early whenever the
+  // page draws prices, which can happen many times before the list itself.
+  while (!late(waitMs)) {
     cards = findCards();
     if (cards.length) break;
-    if (i > 2 && signinWall()) return { ok: false, error: 'signin' };
-    if (i > 2 && emptyText()) return { ok: true, orders: [] };
-    await sleep(800);
+    // Give the page a moment to swap its loading state for a wall or an
+    // empty list before believing either.
+    if (late(2000) && signinWall()) return { ok: false, error: 'signin' };
+    if (late(2000) && emptyText()) return { ok: true, orders: [] };
+    await changed(800);
   }
   if (!cards.length) {
     if (signinWall()) return { ok: false, error: 'signin' };
@@ -196,7 +218,8 @@ export async function inPage(opts = {}) {
   // 2. read, then scroll or press "Load more" until there is nothing new
   const seen = new Map();
   let idle = 0;
-  for (let round = 0; round < maxRounds && idle < 3 && !late(budgetMs); round++) {
+  // Two quiet rounds in a row (nothing new drawn, nothing new read) is the end.
+  for (let round = 0; round < maxRounds && idle < 2 && !late(budgetMs); round++) {
     let fresh = 0, stop = false;
     for (const card of findCards()) {
       const o = read(card);
@@ -216,7 +239,7 @@ export async function inPage(opts = {}) {
     for (let el = last?.parentElement; el && el !== document.body; el = el.parentElement) {
       if (el.scrollHeight > el.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(el).overflowY)) { el.scrollTop = el.scrollHeight; break; }
     }
-    await sleep(settleMs);
+    await changed(settleMs);
     cards = findCards();
   }
   return { ok: true, orders: [...seen.values()] };

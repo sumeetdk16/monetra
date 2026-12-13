@@ -65,7 +65,8 @@ function card(app, c) {
 export function renderConnections(root, { state }) {
   const conns = state.connections;
   const connected = APPS.filter((a) => conns[a.id]?.connected).length;
-  const left = APPS.slice(0, 4), right = APPS.slice(4);
+  const half = Math.ceil(APPS.length / 2);
+  const left = APPS.slice(0, half), right = APPS.slice(half);
   const sample = conns.sample?.connected;
 
   root.innerHTML = `<div class="page">

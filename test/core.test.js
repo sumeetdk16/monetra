@@ -9,6 +9,8 @@ import { appForUrl } from '../src/shared/apps.js';
 import * as swiggy from '../src/adapters/swiggy.js';
 import * as zomato from '../src/adapters/zomato.js';
 import * as amazon from '../src/adapters/amazon.js';
+import * as instamart from '../src/adapters/instamart.js';
+import { appsForUrl, sharesOrigin, appById } from '../src/shared/apps.js';
 
 const at = (s) => new Date(s).getTime();
 const o = (p) => makeOrder({ app: 'x', id: Math.random().toString(36).slice(2), store: 'S', category: 'Food', gross: 100, at: at('2026-03-05T20:00'), ...p });
@@ -110,6 +112,35 @@ test('apps: url → app', () => {
   assert.equal(appForUrl('https://www.swiggy.com/my-account/orders')?.id, 'swiggy');
   assert.equal(appForUrl('https://www.amazon.in/gp/css/order-history')?.id, 'amazon');
   assert.equal(appForUrl('https://example.com/'), null);
+  assert.deepEqual(appsForUrl('https://www.swiggy.com/instamart').map((a) => a.id), ['swiggy', 'instamart']);
+  assert.equal(appForUrl('https://www.meesho.com/my-orders')?.id, 'meesho');
+  assert.deepEqual(sharesOrigin(appById('instamart')).map((a) => a.id), ['swiggy']);
+  assert.deepEqual(sharesOrigin(appById('meesho')), []);
+});
+
+test('swiggy and instamart split one order route', async () => {
+  const rows = [
+    { order_id: 1, order_time: '2026-10-26 20:15:00', order_total: 160, restaurant_name: 'Demo Eats', order_type: 'regular' },
+    { order_id: 2, order_time: '2026-10-26 08:00:00', order_total: 300, restaurant_name: 'Instamart', order_type: 'DASH' },
+  ];
+  const saved = { fetch: globalThis.fetch, location: globalThis.location };
+  let calls = 0;
+  globalThis.location = { origin: 'https://www.swiggy.com' };
+  globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({ statusCode: 0, data: { orders: calls++ ? [] : rows } }) });
+  try {
+    const food = await swiggy.inPage({ ...swiggy.options });
+    calls = 0;
+    const im = await instamart.inPage({ ...instamart.options });
+    assert.deepEqual(food.orders.map((o) => o.id), ['1']);
+    assert.deepEqual(im.orders.map((o) => o.id), ['2']);
+    const o = instamart.normalize(im.orders[0]);
+    assert.equal(o.uid, 'instamart:2');
+    assert.equal(o.category, 'Groceries');
+    assert.equal(instamart.replaces, 'swiggy');
+  } finally {
+    globalThis.fetch = saved.fetch;
+    globalThis.location = saved.location;
+  }
 });
 
 test('adapters: inPage functions are self-contained', () => {

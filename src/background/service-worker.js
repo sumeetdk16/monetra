@@ -19,7 +19,7 @@
 // connection `needsLogin`, and syncs by itself once you are in: when that tab
 // lands on a new page, or when you come back to Monetra.
 
-import { APPS, appById, appForUrl } from '../shared/apps.js';
+import { APPS, appById, appsForUrl, sharesOrigin } from '../shared/apps.js';
 import { ADAPTERS } from '../adapters/index.js';
 import * as store from '../shared/store.js';
 
@@ -83,9 +83,11 @@ async function handle(msg) {
 async function syncAll() {
   const { connections } = await store.load();
   const ids = APPS.filter((a) => a.ready && connections[a.id]?.connected).map((a) => a.id);
-  const results = {};
-  for (const id of ids) results[id] = await syncApp(id); // one shop at a time, politely
-  return { ok: true, results };
+  // Each shop reads in its own tab, so they can all run at once: the slowest
+  // app sets the pace instead of the sum of all of them. Each shop still gets
+  // one reader at a time.
+  const done = await Promise.all(ids.map((id) => syncApp(id)));
+  return { ok: true, results: Object.fromEntries(ids.map((id, i) => [id, done[i]])) };
 }
 
 /**
@@ -156,7 +158,7 @@ async function syncApp(id, { tabId, first = false, interactive = false } = {}) {
     for (const raw of result.orders) {
       try { list.push(adapter.normalize(raw)); } catch { /* skip a row we cannot read */ }
     }
-    const { added, total } = await store.mergeOrders(id, list);
+    const { added, total } = await store.mergeOrders(id, list, { replaces: adapter.replaces });
     await store.updateConnection(id, {
       connected: true, syncing: false, complete: true, error: null, errorCode: null,
       needsLogin: false, loginTab: null,
@@ -296,7 +298,7 @@ function onOrdersPage(app, url) {
 
 /** Is this URL on one of the hosts you gave this app access to? */
 function appOwnsUrl(app, url) {
-  return appForUrl(url)?.id === app.id;
+  return appsForUrl(url).some((a) => a.id === app.id);
 }
 
 /**
@@ -314,7 +316,7 @@ async function findOrOpenTab(app, adapter) {
   if (ready) return { id: ready.id, opened: false };
   const tab = await chrome.tabs.create({ url: app.syncUrl, active: false });
   try {
-    await waitForLoad(tab.id);
+    await waitForLoad(tab.id, app);
   } catch (e) {
     chrome.tabs.remove(tab.id).catch(() => {}); // do not leave a stuck tab behind
     throw e;
@@ -322,17 +324,49 @@ async function findOrOpenTab(app, adapter) {
   return { id: tab.id, opened: true };
 }
 
-function waitForLoad(tabId) {
+/**
+ * Resolve once the shop's page is ready to read. That is when its document
+ * has been parsed on the shop's own host, not when "complete" fires: complete
+ * also waits for every image, ad and tracker, which on Zomato or Blinkit is
+ * seconds more. The readers wait for their own data from there (the page
+ * reader watches for the order list to draw), so starting early is safe.
+ */
+function waitForLoad(tabId, app) {
   return new Promise((resolve, reject) => {
+    let finished = false;
     const timer = setTimeout(() => done(new SyncError('timeout')), TAB_TIMEOUT);
     function onUpdated(id, info) {
-      if (id === tabId && info.status === 'complete') done();
+      if (id !== tabId) return;
+      if (info.status === 'complete') done();
+      else if (app) probe();
     }
     function done(err) {
+      if (finished) return;
+      finished = true;
       clearTimeout(timer);
+      clearInterval(poll);
       chrome.tabs.onUpdated.removeListener(onUpdated);
       err ? reject(err) : resolve();
     }
+    // Ask the tab itself whether its DOM is in. executeScript runs at
+    // document_idle (after DOMContentLoaded), so an answer from the shop's
+    // host means the page is parsed. Before the tab commits to that host
+    // (about:blank, a redirect) the call fails or answers another URL: keep
+    // asking until it is there.
+    let asking = false;
+    async function probe() {
+      if (asking || finished) return;
+      asking = true;
+      try {
+        const [r] = await chrome.scripting.executeScript({
+          target: { tabId },
+          func: () => (document.readyState === 'loading' ? '' : location.href),
+        });
+        if (r?.result && appOwnsUrl(app, r.result)) done();
+      } catch { /* not there yet */ }
+      asking = false;
+    }
+    const poll = app ? setInterval(probe, 400) : null;
     chrome.tabs.onUpdated.addListener(onUpdated);
     chrome.tabs.get(tabId).then((t) => t.status === 'complete' && done(), () => done(new SyncError('timeout')));
   });
@@ -346,8 +380,13 @@ async function disconnect(id) {
   // keep the mark while a sync of this app is still in flight (it checks it)
   const release = () => (running.has(id) ? setTimeout(release, 1000) : leaving.delete(id));
   setTimeout(release, 3000);
-  if (app.origins.length) {
-    try { await chrome.permissions.remove({ origins: app.origins }); } catch { /* already gone */ }
+  // Swiggy and Instamart share swiggy.com: while the other is still
+  // connected, keep the site permission it needs.
+  const { connections } = await store.load();
+  const stillUsed = new Set(sharesOrigin(app).filter((a) => connections[a.id]?.connected).flatMap((a) => a.origins));
+  const origins = app.origins.filter((o) => !stillUsed.has(o));
+  if (origins.length) {
+    try { await chrome.permissions.remove({ origins }); } catch { /* already gone */ }
   }
   await store.removeAppOrders(id);
   await store.updateConnection(id, null);
@@ -361,26 +400,29 @@ async function disconnect(id) {
 // you are now in, whatever the auto-sync setting says.
 chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
   if (info.status !== 'complete' || !tab.url) return;
-  const app = appForUrl(tab.url);
-  if (!app || !app.ready || running.has(app.id)) return;
-  const pageOk = !ADAPTERS[app.id]?.pageOnly || onOrdersPage(app, tab.url);
+  const apps = appsForUrl(tab.url).filter((a) => a.ready && !running.has(a.id));
+  if (!apps.length) return;
   const { connections, settings } = await store.load();
-  const c = connections[app.id];
-  if (!c?.connected || c.syncing) return;
+  // One site can serve more than one card (swiggy.com: Swiggy and Instamart).
+  for (const app of apps) {
+    const pageOk = !ADAPTERS[app.id]?.pageOnly || onOrdersPage(app, tab.url);
+    const c = connections[app.id];
+    if (!c?.connected || c.syncing) continue;
 
-  if (c.needsLogin) {
-    if (!pageOk || /\/(login|signin|sign-in|ap\/|ax\/claim)/i.test(new URL(tab.url).pathname)) return;
-    if (Date.now() - (lastLoginTry.get(app.id) || 0) < LOGIN_RETRY_GAP) return;
-    lastLoginTry.set(app.id, Date.now());
+    if (c.needsLogin) {
+      if (!pageOk || /\/(login|signin|sign-in|ap\/|ax\/claim)/i.test(new URL(tab.url).pathname)) continue;
+      if (Date.now() - (lastLoginTry.get(app.id) || 0) < LOGIN_RETRY_GAP) continue;
+      lastLoginTry.set(app.id, Date.now());
+      syncApp(app.id, { tabId });
+      continue;
+    }
+
+    if (!pageOk || !settings.autoSync) continue;
+    if (Date.now() - (c.lastSync || 0) < AUTO_SYNC_GAP) continue;
+    // A sync that failed (no lastSync moved) is not retried on every page load.
+    if (c.error && Date.now() - (c.lastTry || 0) < FAIL_RETRY_GAP) continue;
     syncApp(app.id, { tabId });
-    return;
   }
-
-  if (!pageOk || !settings.autoSync) return;
-  if (Date.now() - (c.lastSync || 0) < AUTO_SYNC_GAP) return;
-  // A sync that failed (no lastSync moved) is not retried on every page load.
-  if (c.error && Date.now() - (c.lastTry || 0) < FAIL_RETRY_GAP) return;
-  syncApp(app.id, { tabId });
 });
 
 // The sign-in tab closed: stop pointing at it.

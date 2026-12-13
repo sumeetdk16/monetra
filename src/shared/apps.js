@@ -21,11 +21,21 @@ export const CATEGORIES = {
 export const APPS = [
   {
     id: 'swiggy', logo: 'swiggy', name: 'Swiggy', mono: 'S', color: '#fc8019', category: 'Food',
-    note: 'Food and Instamart',
+    note: 'Food delivery',
     origins: ['https://www.swiggy.com/*'],
     syncUrl: 'https://www.swiggy.com/my-account/orders',
     site: 'https://www.swiggy.com/',
     ready: true,
+  },
+  {
+    // Shares swiggy.com with Swiggy: one sign-in and one site permission
+    // serve both cards.
+    id: 'instamart', logo: 'instamart', name: 'Instamart', mono: 'I', color: '#5ac85a', category: 'Groceries',
+    note: 'Swiggy groceries in minutes',
+    origins: ['https://www.swiggy.com/*'],
+    syncUrl: 'https://www.swiggy.com/my-account/orders',
+    site: 'https://www.swiggy.com/instamart',
+    ready: true, beta: true,
   },
   {
     id: 'zomato', logo: 'zomato', name: 'Zomato', mono: 'Z', color: '#e23744', category: 'Food',
@@ -83,6 +93,14 @@ export const APPS = [
     site: 'https://www.myntra.com/',
     ready: true, beta: true,
   },
+  {
+    id: 'meesho', name: 'Meesho', mono: 'm', color: '#9f2089', category: 'Shopping',
+    note: 'Shopping orders',
+    origins: ['https://www.meesho.com/*'],
+    syncUrl: 'https://www.meesho.com/my-orders',
+    site: 'https://www.meesho.com/',
+    ready: true, beta: true,
+  },
 ];
 
 // Sample data is its own "app" so it can be shown, labelled and removed
@@ -102,10 +120,25 @@ export function categoryOf(name) {
   return CATEGORIES[name] || CATEGORIES.Other;
 }
 
-/** Which registered app owns this URL, if any. */
-export function appForUrl(url) {
-  if (!url) return null;
+const hostOf = (origin) => new URL(origin.replace('/*', '/')).host;
+
+/**
+ * Every registered app on this URL's site. Usually one; Swiggy and Instamart
+ * share swiggy.com.
+ */
+export function appsForUrl(url) {
+  if (!url) return [];
   let host;
-  try { host = new URL(url).host; } catch { return null; }
-  return APPS.find((a) => a.origins.some((o) => new URL(o.replace('/*', '/')).host === host)) || null;
+  try { host = new URL(url).host; } catch { return []; }
+  return APPS.filter((a) => a.origins.some((o) => hostOf(o) === host));
+}
+
+/** The first registered app on this URL's site, if any. */
+export function appForUrl(url) {
+  return appsForUrl(url)[0] || null;
+}
+
+/** Other apps that need the same site permission as this one. */
+export function sharesOrigin(app) {
+  return APPS.filter((a) => a.id !== app.id && a.origins.some((o) => app.origins.includes(o)));
 }

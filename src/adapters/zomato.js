@@ -9,51 +9,55 @@
 
 import { makeOrder, normalizePayment, normalizeStatus, parseAmount } from '../shared/orders.js';
 
-/** Runs inside the zomato.com tab. Self-contained. */
-export async function inPage({ knownIds = [], maxPages = 60 } = {}) {
+/**
+ * Runs inside the zomato.com tab. Self-contained.
+ *
+ * Page 1 says how many pages there are. An incremental sync usually stops
+ * there; a first sync fetches the rest a few at a time in parallel instead of
+ * one after another, and without sleeping between them: in a background tab
+ * Chrome stretches every setTimeout to a second or more, so a 350 ms pause per
+ * page added up to a minute on a long history.
+ */
+export async function inPage({ knownIds = [], maxPages = 60, parallel = 4 } = {}) {
   const known = new Set(knownIds);
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // Signed out, zomato.com shows "Log in" / "Sign up" in its header.
   const signedOut = () => [...document.querySelectorAll('a, button, [role="button"], span, p')]
     .some((e) => e.offsetParent && /^(log ?in|sign ?up)$/i.test((e.textContent || '').trim()));
-  const out = [];
-  let totalPages = 1;
-  for (let page = 1; page <= Math.min(totalPages, maxPages); page++) {
+
+  async function getPage(page) {
     let res;
-    try {
-      res = await fetch(`${location.origin}/webroutes/user/orders?page=${page}`, {
-        credentials: 'include',
-        headers: { accept: 'application/json' },
-      });
-    } catch (e) {
-      return { ok: false, error: 'network', detail: String(e) };
+    for (let attempt = 0; ; attempt++) {
+      try {
+        res = await fetch(`${location.origin}/webroutes/user/orders?page=${page}`, {
+          credentials: 'include',
+          headers: { accept: 'application/json' },
+        });
+      } catch (e) {
+        return { fail: { ok: false, error: 'network', detail: String(e) } };
+      }
+      // Asked too fast: back off once, then give up like any other refusal.
+      if (res.status === 429 && attempt === 0) { await new Promise((r) => setTimeout(r, 1500)); continue; }
+      break;
     }
-    if (res.status === 401 || res.status === 403) return { ok: false, error: 'signin' };
-    if (!res.ok) return signedOut() ? { ok: false, error: 'signin' } : { ok: false, error: 'http', detail: `HTTP ${res.status}` };
-    let json;
-    try { json = await res.json(); } catch {
-      return signedOut() ? { ok: false, error: 'signin' } : { ok: false, error: 'format', detail: 'Response was not JSON' };
+    if (res.status === 401 || res.status === 403) return { fail: { ok: false, error: 'signin' } };
+    if (!res.ok) return { fail: signedOut() ? { ok: false, error: 'signin' } : { ok: false, error: 'http', detail: `HTTP ${res.status}` } };
+    try { return { json: await res.json() }; } catch {
+      return { fail: signedOut() ? { ok: false, error: 'signin' } : { ok: false, error: 'format', detail: 'Response was not JSON' } };
     }
+  }
 
+  /** Rows of one page, in order, and whether one of them is already stored. */
+  function rows(json) {
     const section = json?.sections?.SECTION_USER_ORDER_HISTORY;
-    if (!section) return page === 1 ? { ok: false, error: 'signin' } : { ok: true, orders: out };
-    // Signed out, this route still answers 200 with an empty history, the same
-    // as an account with no orders. Tell the two apart by the page's header,
-    // so a signed-out read opens the sign-in flow; signed in, an empty history
-    // is simply 0 orders.
-    if (page === 1 && !known.size && !Number(section.count)) {
-      return signedOut() ? { ok: false, error: 'signin' } : { ok: true, orders: [] };
-    }
-    totalPages = Number(section.totalPages) || 1;
-    const ids = (section.entities || []).flatMap((e) => e.entity_ids || []);
+    const ids = (section?.entities || []).flatMap((e) => e.entity_ids || []);
     const entities = json?.entities?.ORDER || {};
-
+    const list = [];
     let sawKnown = false;
     for (const id of ids) {
       const o = entities[id];
       if (!o) continue;
       if (known.has(String(o.orderId ?? id))) sawKnown = true;
-      out.push({
+      list.push({
         id: String(o.orderId ?? id),
         total: o.totalCost ?? o.total_cost,
         date: o.orderDate ?? o.order_date,
@@ -63,8 +67,37 @@ export async function inPage({ knownIds = [], maxPages = 60 } = {}) {
         payment: o.paymentMethod ?? o.paymentStatusText ?? '',
       });
     }
-    if (sawKnown) break;
-    await sleep(350);
+    return { section, list, sawKnown };
+  }
+
+  const first = await getPage(1);
+  if (first.fail) return first.fail;
+  const p1 = rows(first.json);
+  if (!p1.section) return { ok: false, error: 'signin' };
+  // Signed out, this route still answers 200 with an empty history, the same
+  // as an account with no orders. Tell the two apart by the page's header,
+  // so a signed-out read opens the sign-in flow; signed in, an empty history
+  // is simply 0 orders.
+  if (!known.size && !Number(p1.section.count)) {
+    return signedOut() ? { ok: false, error: 'signin' } : { ok: true, orders: [] };
+  }
+  const out = [...p1.list];
+  if (p1.sawKnown) return { ok: true, orders: out };
+
+  const last = Math.min(Number(p1.section.totalPages) || 1, maxPages);
+  for (let from = 2; from <= last; from += parallel) {
+    const pages = [];
+    for (let p = from; p < from + parallel && p <= last; p++) pages.push(p);
+    const got = await Promise.all(pages.map(getPage));
+    let stop = false;
+    for (const g of got) {
+      if (g.fail) return g.fail;
+      const r = rows(g.json);
+      if (!r.section || !r.list.length) { stop = true; break; } // ran past the end
+      out.push(...r.list);
+      if (r.sawKnown) { stop = true; break; }
+    }
+    if (stop) break;
   }
   return { ok: true, orders: out };
 }

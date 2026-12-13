@@ -88,13 +88,20 @@ function locked(fn) {
   return run;
 }
 
-/** Upsert orders for one app. Returns { added, total } for that app. */
-export function mergeOrders(appId, list) {
+/**
+ * Upsert orders for one app. Returns { added, total } for that app.
+ * `replaces` names an app that may hold the same orders under its own id
+ * (Swiggy kept Instamart orders before Instamart had a card): those copies
+ * are dropped so nothing is counted twice.
+ */
+export function mergeOrders(appId, list, { replaces } = {}) {
   return locked(async () => {
     const orders = await getOrders();
     let added = 0;
     for (const o of list) {
-      if (!orders[o.uid]) added++;
+      const old = replaces && `${replaces}:${o.id}`;
+      if (old && orders[old]) delete orders[old];
+      else if (!orders[o.uid]) added++;
       orders[o.uid] = o;
     }
     await backend.set({ orders });
