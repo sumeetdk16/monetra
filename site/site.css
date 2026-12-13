@@ -876,3 +876,16 @@ button.copy.done { background: var(--accent-soft); color: var(--accent-ink); }
   .install-steps, .install-notes { grid-template-columns: 1fr; }
   .install-steps > li { border-radius: 32px; }
 }
+
+.made-by { display: flex; align-items: center; gap: 14px; white-space: nowrap; font-size: 14px; color: var(--faint); width: min(var(--wrap) - 48px, 100% - 48px); margin: 0 auto; padding: 4px 0 18px; }
+.made-by b { color: var(--text); font-weight: 700; }
+.made-by .heart { color: #e5484d; vertical-align: -2px; margin: 0 2px; }
+.made-by .social { display: inline-flex; color: var(--faint); transition: color .2s; }
+.made-by .social:hover { color: var(--text); }
+
+.site-foot .footer-base > p:first-child { flex: 1 1 0; min-width: 0; }
+.site-foot .base-end { flex: 0 0 auto; align-items: center; }
+.site-foot .base-end p, .site-foot .credit, .site-foot .credit a { white-space: nowrap; }
+.site-foot .totop { white-space: nowrap; flex: none; }
+@media (max-width: 900px) { .site-foot .base-end { flex-wrap: wrap; text-align: left; } }
+.made-by .who { color: var(--text); text-decoration: none; } .made-by .who:hover b { text-decoration: underline; text-underline-offset: 3px; }
