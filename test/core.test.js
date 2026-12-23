@@ -135,6 +135,22 @@ test('swiggy normalise', () => {
   assert.equal(im.category, 'Groceries');
 });
 
+test('zomato: an empty history is 0 orders only when you are signed in', async (t) => {
+  const real = { fetch: globalThis.fetch, document: globalThis.document, location: globalThis.location };
+  t.after(() => Object.assign(globalThis, real));
+  const empty = { sections: { SECTION_USER_ORDER_HISTORY: { count: 0, totalPages: 0, entities: [] } }, entities: { ORDER: [] } };
+  const visit = (addresses) => {
+    globalThis.document = { querySelectorAll: () => [] }; // no "Log in" to be seen
+    globalThis.location = { origin: 'https://www.zomato.com' };
+    globalThis.fetch = async (url) => (/address/.test(url) ? new Response('{}', { status: addresses }) : Response.json(empty));
+  };
+  visit(401);
+  assert.deepEqual(await zomato.inPage(), { ok: false, error: 'signin' });
+  assert.deepEqual(await zomato.inPage({ knownIds: ['1'] }), { ok: false, error: 'signin' }); // session ran out
+  visit(200);
+  assert.deepEqual(await zomato.inPage(), { ok: true, orders: [] });
+});
+
 test('zomato normalise and dish parsing', () => {
   assert.deepEqual(zomato.parseDishes('2 x Masala Dosa, 1 x Cold Coffee, Extra, cheese'), [
     { name: 'Masala Dosa', qty: 2 },

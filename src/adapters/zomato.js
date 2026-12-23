@@ -75,11 +75,15 @@ export async function inPage({ knownIds = [], maxPages = 60, parallel = 4 } = {}
   const p1 = rows(first.json);
   if (!p1.section) return { ok: false, error: 'signin' };
   // Signed out, this route still answers 200 with an empty history, the same
-  // as an account with no orders. Tell the two apart by the page's header,
-  // so a signed-out read opens the sign-in flow; signed in, an empty history
-  // is simply 0 orders.
-  if (!known.size && !Number(p1.section.count)) {
-    return signedOut() ? { ok: false, error: 'signin' } : { ok: true, orders: [] };
+  // as an account with no orders. Tell the two apart by your saved addresses,
+  // which it refuses (401) to a visitor, and by the page's header; signed in,
+  // an empty history is simply 0 orders. Checked with orders already stored
+  // too: a session that ran out must not look like "nothing new".
+  if (!Number(p1.section.count)) {
+    const door = await fetch(`${location.origin}/webroutes/user/address`, {
+      credentials: 'include', headers: { accept: 'application/json' },
+    }).then((r) => r.status, () => 0);
+    return door === 401 || door === 403 || signedOut() ? { ok: false, error: 'signin' } : { ok: true, orders: [] };
   }
   const out = [...p1.list];
   if (p1.sawKnown) return { ok: true, orders: out };

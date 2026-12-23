@@ -53,7 +53,7 @@ export function download(name, text, type = 'text/plain') {
 }
 
 export function stamp() {
-  return new Date().toISOString().slice(0, 10);
+  return new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD, your own day rather than UTC's
 }
 
 // ------------------------------------------------------------------ tiles

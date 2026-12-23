@@ -114,6 +114,7 @@ async function syncApp(id, { tabId, first = false, interactive = false } = {}) {
     return { ok: false, error: `Monetra has no access to ${app.name}. Press Connect to allow it.` };
   }
 
+  if (first) leaving.delete(id); // connected again right after a disconnect: this read counts
   running.add(id);
   const patch = { connected: true, syncing: true, error: null, lastTry: Date.now() };
   if (first) patch.connectedAt = Date.now();
@@ -157,9 +158,22 @@ async function syncApp(id, { tabId, first = false, interactive = false } = {}) {
       } catch (e) {
         throw e instanceof SyncError ? e : scriptError(e);
       }
-      return injection?.result;
+      // A reader always answers. No answer means its page was replaced under it.
+      if (!injection?.result) throw new SyncError('closed');
+      return injection.result;
     };
-    let result = await read();
+    let result;
+    try {
+      result = await read();
+    } catch (e) {
+      // Some shops (Zepto) reload themselves once while they start up, which
+      // takes the reader with it. If the tab is still where it can be read,
+      // read again.
+      const t = e.code === 'closed' ? await chrome.tabs.get(target).catch(() => null) : null;
+      if (!t || !appOwnsUrl(app, t.url) || (adapter.pageOnly && !onOrdersPage(app, t.url))) throw e;
+      await waitForLoad(target, app);
+      result = await read();
+    }
     // The shop moved its orders page (JioMart did): its "page not found"
     // screen still links to "My Orders", so follow that once and read again.
     if (result?.error === 'notfound' && result.href && appOwnsUrl(app, result.href)) {
@@ -167,7 +181,6 @@ async function syncApp(id, { tabId, first = false, interactive = false } = {}) {
       await waitForLoad(target, app, result.href);
       result = await read();
     }
-    if (!result) throw new SyncError('format', 'The page did not answer. Reload it and try again.');
     if (!result.ok) throw new SyncError(result.error, result.detail);
 
     // Disconnected while we were reading: drop what came back, keep it gone.
@@ -237,8 +250,8 @@ function scriptError(e) {
   if (/cannot access|cannot be scripted|missing host permission/i.test(m)) {
     return /chrome-error:\/\//i.test(m) ? new SyncError('network') : new SyncError('signin');
   }
-  if (/no tab with id|tab was closed|frame with id .* (was removed|is showing error)|no frame/i.test(m)) return new SyncError('closed');
-  if (/error page/i.test(m)) return new SyncError('network');
+  if (/error page/i.test(m)) return new SyncError('network'); // "Frame with ID 0 is showing error page"
+  if (/no tab with id|tab was closed|frame with id .* was removed|no frame/i.test(m)) return new SyncError('closed');
   return new SyncError('error', m);
 }
 
@@ -302,6 +315,7 @@ function explain(app, e) {
     case 'reloaded': return `${app.name} reloaded the page while Monetra was reading it. Try again.`;
     case 'closed': return `The ${app.name} tab was closed before Monetra finished reading. Try again.`;
     case 'network': return `Could not reach ${app.name}. Check your connection.`;
+    case 'blocked': return `${app.name} turned this visit away. Open ${app.name}, clear any check it shows, then sync again.`;
     case 'http': return `${app.name} refused the request (${e.message}). It may have changed; try again later.`;
     case 'format': return `${app.name} answered in a shape Monetra cannot read yet. ${e.message === 'format' ? '' : e.message}`.trim();
     default: return String(e?.message || e);

@@ -214,9 +214,15 @@ export async function inPage(opts = {}) {
     /login|signin|sign-in|auth/i.test(location.pathname) ||
     location.pathname.replace(/\/$/, '') === '' ||
     visible('input[type="password"], input[autocomplete="one-time-code"], input[type="tel"]') ||
-    /\b(log ?in|sign ?in)\b.{0,40}\b(to (view|see) (your )?orders|continue)\b/i.test(document.body.innerText || '');
+    /\bplease (log|sign) ?in\b|\b(log ?in|sign ?in)\b.{0,40}\b(to (view|see) (your )?orders|to access your account|continue)\b/i.test(document.body.innerText || '');
   // Sites write "haven’t" with a curly apostrophe; match either.
   const emptyText = () => /\b(no (past |previous |recent )?orders?( yet| found| placed)?|haven['’]?t (placed|ordered|made)|have not (placed|ordered|made)|not (placed|made) any orders?|start shopping|order something)\b/i.test(document.body.innerText || '');
+  // The shop's guard turned this visit away. Its page has no prices or order
+  // links either, and must not pass for an account with nothing ordered.
+  const blocked = () => {
+    const text = clean(document.body.innerText);
+    return text.length < 1500 && /\b(access denied|you have been blocked|verify (that )?you are (a )?human|unusual traffic)\b/i.test(text);
+  };
   let cards = [];
   // Bounded by time, not by count: the wait below returns early whenever the
   // page draws prices, which can happen many times before the list itself.
@@ -225,12 +231,14 @@ export async function inPage(opts = {}) {
     if (cards.length) break;
     // Give the page a moment to swap its loading state for a wall or an
     // empty list before believing either.
+    if (late(2000) && blocked()) return { ok: false, error: 'blocked' };
     if (late(2000) && signinWall()) return { ok: false, error: 'signin' };
     if (late(2000) && emptyText()) return { ok: true, orders: [] };
     if (late(2000) && notFound()) return { ok: false, error: 'notfound', href: ordersLink() };
     await changed(800);
   }
   if (!cards.length) {
+    if (blocked()) return { ok: false, error: 'blocked' };
     if (signinWall()) return { ok: false, error: 'signin' };
     if (emptyText()) return { ok: true, orders: [] };
     if (notFound()) return { ok: false, error: 'notfound', href: ordersLink() };
@@ -238,6 +246,8 @@ export async function inPage(opts = {}) {
     // content after waiting: an account with nothing ordered yet, worded in a
     // way we did not expect. That is 0 orders, not an error.
     MONEY.lastIndex = 0;
+    // A page that never drew anything says nothing either way.
+    if (!clean(document.body.innerText)) return { ok: false, error: 'format', detail: 'Its orders page stayed blank. Try again.' };
     if (!MONEY.test(contentText()) && !contentOrderLinks().length) {
       return { ok: true, orders: [] };
     }
