@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { makeOrder, parseAmount, normalizePayment, normalizeStatus, isVoid } from '../src/shared/orders.js';
+import { makeOrder, cleanOrder, stopIds, parseAmount, normalizePayment, normalizeStatus, isVoid } from '../src/shared/orders.js';
 import { summary, byDay, longestStreak, biggestDay, byMonth, flow, habit, toCSV, periodRange, inRange } from '../src/shared/analytics.js';
 import { inr, inrShort, esc } from '../src/shared/format.js';
 import { generateSample } from '../src/shared/sample.js';
@@ -167,4 +167,30 @@ test('amazon normalise', () => {
   assert.equal(r.status, 'cancelled');
   assert.equal(r.net, 0);
   assert.equal(new Date(r.at).getDate(), 12);
+});
+
+test('csv: local time, and names that look like formulas stay text', () => {
+  const csv = toCSV([o({ store: '=HYPERLINK("x")', at: at('2026-12-18T02:15') }), o({ store: '-20% Deals', gross: 5 })]);
+  assert.match(csv, /2026-12-18 02:15/);
+  assert.match(csv, /"'=HYPERLINK/);
+  assert.match(csv, /'-20% Deals/);
+});
+
+test('backup rows are made safe, or dropped', () => {
+  const good = { app: 'swiggy', id: '1', at: 1000, gross: 50, items: [{ name: 'A' }] };
+  assert.equal(cleanOrder({ ...good, items: 'x', payment: 'Bitcoin', status: 'eaten', refund: 'lots' }).net, 50);
+  assert.equal(cleanOrder(good).store, 'Unknown store');
+  assert.equal(cleanOrder({ uid: 'swiggy:9', app: 'swiggy', at: 1, net: 5 }).id, '9'); // older backups
+  assert.equal(cleanOrder({ ...good, id: 7 }).id, '7');
+  for (const bad of [null, 3, {}, { ...good, at: '1' }, { ...good, id: {} }, { app: 'swiggy', id: '1', at: 1 }]) assert.equal(cleanOrder(bad), null);
+  const whole = o({ refund: 20, status: 'partial', payment: 'UPI' });
+  assert.deepEqual(cleanOrder(JSON.parse(JSON.stringify(whole))), whole);
+});
+
+test('a repeat sync reads past orders still in progress', () => {
+  const now = at('2026-12-20T12:00'), day = 86400000;
+  const mk = (id, ago, status) => o({ id, at: now - ago * day, status });
+  assert.deepEqual(stopIds([mk('a', 1), mk('b', 3)], now), ['a', 'b']);
+  assert.deepEqual(stopIds([mk('a', 1), mk('p', 2, 'pending'), mk('b', 3)], now), ['b']);
+  assert.deepEqual(stopIds([mk('a', 1), mk('old', 90, 'pending')], now), ['a', 'old']);
 });

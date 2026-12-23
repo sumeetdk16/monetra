@@ -4,8 +4,7 @@
 import { APPS, SAMPLE_APP } from '../../shared/apps.js';
 import { esc, num, ago, plural } from '../../shared/format.js';
 import { ICONS } from '../../shared/icons.js';
-import * as store from '../../shared/store.js';
-import { appTile, appName, connectApp, syncApp, openLogin, disconnectApp, loadSample, toast } from '../ui.js';
+import { appTile, appName, connectApp, syncApp, syncAll, openLogin, disconnectApp, loadSample } from '../ui.js';
 import { transit } from '../charts.js';
 
 function cardState(app, c) {
@@ -75,7 +74,7 @@ export function renderConnections(root, { state }) {
         <h1>Connections</h1>
         <p class="lede"><span class="chip hl plain">${connected} of ${APPS.length} apps connected.</span> Monetra reads your order history in this browser, read-only. Connect, sync or disconnect an app right on its card.</p>
       </div>
-      <button class="btn" id="sync-all" ${connected ? '' : 'disabled'}>${ICONS.sync}Sync all</button>
+      <button class="btn" id="sync-all" ${APPS.some((a) => conns[a.id]?.connected && !conns[a.id].syncing) ? '' : 'disabled'}>${ICONS.sync}Sync all</button>
     </header>
 
     <div class="board" id="board">
@@ -119,10 +118,7 @@ export function renderConnections(root, { state }) {
     el.querySelector('[data-act="login"]')?.addEventListener('click', () => openLogin(app));
     el.querySelector('[data-act="disconnect"]')?.addEventListener('click', () => disconnectApp(app));
   });
-  root.querySelector('#sync-all')?.addEventListener('click', async () => {
-    toast('Syncing every connected app…');
-    await store.send({ type: 'syncAll' });
-  });
+  root.querySelector('#sync-all')?.addEventListener('click', syncAll);
   root.querySelector('#sample-on')?.addEventListener('click', loadSample);
   root.querySelector('#sample-off')?.addEventListener('click', () => disconnectApp(SAMPLE_APP));
 

@@ -191,13 +191,21 @@ export function flow(orders, storesPerCategory = 3) {
 // ------------------------------------------------------------------ export
 const CSV_COLS = ['date', 'app', 'store', 'category', 'items', 'payment', 'status', 'amount', 'refund', 'net', 'order_id'];
 
+/** "2026-12-18 20:15", in your own time zone: what a spreadsheet reads as a date. */
+function localTime(at) {
+  const d = new Date(at), p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
 export function toCSV(orders, appName = (id) => id) {
   const cell = (v) => {
-    const s = String(v ?? '');
+    let s = String(v ?? '');
+    // A name that starts like a formula would run as one in a spreadsheet.
+    if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const rows = orders.map((o) => [
-    new Date(o.at).toISOString(),
+    localTime(o.at),
     appName(o.app),
     o.store,
     o.category,

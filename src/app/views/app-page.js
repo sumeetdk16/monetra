@@ -6,7 +6,7 @@ import { summary, groupSum, monthSeries, topItems, habit } from '../../shared/an
 import { esc, inr, inrShort, num, date, ago, plural, pct, MONTHS_LONG } from '../../shared/format.js';
 import { ICONS } from '../../shared/icons.js';
 import { bars } from '../charts.js';
-import { appTile, appName, orderTable, sortOrders, syncApp, connectApp, disconnectApp } from '../ui.js';
+import { appTile, appName, orderTable, sortOrders, syncApp, connectApp, openLogin, disconnectApp } from '../ui.js';
 
 export function renderAppPage(root, { state, arg, ui, rerender }) {
   const app = appById(arg);
@@ -24,6 +24,7 @@ export function renderAppPage(root, { state, arg, ui, rerender }) {
   const status = !c.connected
     ? '<span class="chip">Not connected</span>'
     : c.syncing ? '<span class="chip hl busy">Syncing</span>'
+    : c.needsLogin ? '<span class="chip err">Sign in needed</span>'
     : c.error ? '<span class="chip err">Needs attention</span>'
     : `<span class="chip ok">Synced ${ago(c.lastSync)}</span>`;
 
@@ -31,7 +32,8 @@ export function renderAppPage(root, { state, arg, ui, rerender }) {
     ? '<button class="btn danger" data-act="disconnect">Remove sample</button>'
     : !c.connected
       ? (app.ready ? '<button class="btn primary" data-act="connect">Connect</button>' : '')
-      : `<button class="btn" data-act="sync" ${c.syncing ? 'disabled' : ''}>${ICONS.sync}Sync now</button>
+      : `${c.needsLogin && !c.syncing ? `<button class="btn primary" data-act="login">Sign in to ${esc(app.name)}</button>` : ''}
+         <button class="btn" data-act="sync" ${c.syncing ? 'disabled' : ''}>${ICONS.sync}${c.needsLogin ? "I've signed in" : 'Sync now'}</button>
          <a class="btn ghost" href="${esc(app.syncUrl)}" target="_blank" rel="noreferrer">${ICONS.external}Open ${esc(app.name)}</a>
          <button class="btn danger" data-act="disconnect">Disconnect</button>`;
 
@@ -69,6 +71,7 @@ export function renderAppPage(root, { state, arg, ui, rerender }) {
   </div>`;
 
   root.querySelector('[data-act="connect"]')?.addEventListener('click', () => connectApp(app));
+  root.querySelector('[data-act="login"]')?.addEventListener('click', () => openLogin(app));
   root.querySelector('[data-act="sync"]')?.addEventListener('click', () => syncApp(app));
   root.querySelector('[data-act="disconnect"]')?.addEventListener('click', async () => {
     await disconnectApp(app);

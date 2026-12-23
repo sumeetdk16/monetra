@@ -16,7 +16,7 @@ export function toast(msg, { error = false } = {}) {
   el.classList.toggle('err', error);
   el.classList.add('on');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('on'), 3200);
+  toastTimer = setTimeout(() => el.classList.remove('on'), error ? 6500 : 3200); // an error is a sentence to read
 }
 
 // ---------------------------------------------------------------- tooltip
@@ -44,6 +44,7 @@ export function installTooltips(tip) {
 
 // --------------------------------------------------------------- download
 export function download(name, text, type = 'text/plain') {
+  if (type === 'text/csv') text = `\uFEFF${text}`; // or Excel garbles ₹, é and Hindi
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = Object.assign(document.createElement('a'), { href: url, download: name });
   document.body.append(a);
@@ -176,6 +177,19 @@ export async function syncApp(app) {
   const res = await ask({ type: 'sync', app: app.id });
   if (res?.ok) toast(`${app.name}: ${res.added ? `${num(res.added)} new` : 'up to date'}.`);
   else if (res?.error && !res.preview) toast(res.error, { error: true });
+}
+
+export async function syncAll() {
+  toast('Syncing every connected app…');
+  const res = await ask({ type: 'syncAll' });
+  if (res?.preview) return;
+  if (!res?.ok) return toast(res?.error || 'Could not sync. Try again.', { error: true });
+  const all = Object.entries(res.results);
+  if (!all.length) return toast('Already syncing.');
+  const good = all.filter(([, r]) => r.ok), bad = all.filter(([, r]) => !r.ok).map(([id]) => appById(id)?.name || id);
+  const added = good.reduce((t, [, r]) => t + r.added, 0);
+  const done = good.length ? `${added ? `${num(added)} new order${added === 1 ? '' : 's'}` : 'Everything is up to date'}. ` : '';
+  toast(`${done}${bad.length ? `${bad.join(', ')} could not be read: see ${bad.length > 1 ? 'their cards' : 'its card'}.` : ''}`.trim(), { error: bad.length > 0 });
 }
 
 /** Bring the shop's tab up so you can sign in; Monetra syncs once you are in. */

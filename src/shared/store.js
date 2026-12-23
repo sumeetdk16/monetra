@@ -88,13 +88,18 @@ function locked(fn) {
   return run;
 }
 
-/** Upsert orders for one app. Returns { added, total } for that app. */
-export function mergeOrders(appId, list) {
+/**
+ * Upsert orders for one app. Returns { added, total } for that app.
+ * keep: leave orders that are already here as they are (restoring a backup,
+ * which can only be older than what a sync has read since).
+ */
+export function mergeOrders(appId, list, { keep = false } = {}) {
   return locked(async () => {
     const orders = await getOrders();
     let added = 0;
     for (const o of list) {
       if (!orders[o.uid]) added++;
+      else if (keep) continue;
       orders[o.uid] = o;
     }
     await backend.set({ orders });

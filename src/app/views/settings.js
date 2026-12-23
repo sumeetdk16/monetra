@@ -2,11 +2,12 @@
 // backup back, or delete all of it.
 
 import * as store from '../../shared/store.js';
-import { APPS, appById } from '../../shared/apps.js';
+import { APPS, appById, SAMPLE_APP } from '../../shared/apps.js';
+import { cleanOrder } from '../../shared/orders.js';
 import { toCSV } from '../../shared/analytics.js';
-import { num } from '../../shared/format.js';
+import { num, plural } from '../../shared/format.js';
 import { ICONS } from '../../shared/icons.js';
-import { download, stamp, toast, loadSample } from '../ui.js';
+import { download, stamp, toast, loadSample, disconnectApp } from '../ui.js';
 
 export function renderSettings(root, { state }) {
   const st = state.settings;
@@ -41,7 +42,7 @@ export function renderSettings(root, { state }) {
     </section>
 
     <section class="card settings-card">
-      <h3 class="card-title">Your data <span class="faint">${num(orders.length)} orders</span></h3>
+      <h3 class="card-title">Your data <span class="faint">${plural(orders.length, 'order')}</span></h3>
       <div class="set-row">
         <span class="text"><b>Export everything</b><span>Every order, every app. Yours to keep.</span></span>
         <div class="row"><button class="btn" id="csv">${ICONS.download}CSV</button><button class="btn" id="json">${ICONS.download}JSON backup</button></div>
@@ -73,9 +74,13 @@ export function renderSettings(root, { state }) {
     download(`monetra-all-${stamp()}.csv`, toCSV(orders.sort((a, b) => b.at - a.at), (id) => appById(id)?.name || id), 'text/csv'));
   root.querySelector('#json').addEventListener('click', () =>
     download(`monetra-backup-${stamp()}.json`, JSON.stringify({ kind: 'monetra-backup', version: 1, exportedAt: new Date().toISOString(), orders }, null, 2), 'application/json'));
-  root.querySelector('#import').addEventListener('change', (e) => importBackup(e.target.files[0]));
+  root.querySelector('#import').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    await importBackup(file);
+    e.target.value = ''; // so the same file can be picked again
+  });
   root.querySelector('#sample-on')?.addEventListener('click', loadSample);
-  root.querySelector('#sample-off')?.addEventListener('click', () => store.send({ type: 'disconnect', app: 'sample' }));
+  root.querySelector('#sample-off')?.addEventListener('click', () => disconnectApp(SAMPLE_APP));
   root.querySelector('#wipe').addEventListener('click', wipeAll);
 }
 
@@ -84,14 +89,14 @@ async function importBackup(file) {
   try {
     const data = JSON.parse(await file.text());
     const list = Array.isArray(data) ? data : data.orders;
-    if (!Array.isArray(list)) throw new Error('No orders in that file.');
-    const valid = list.filter((o) => o && o.uid && o.app && Number.isFinite(o.at) && Number.isFinite(o.net) && Array.isArray(o.items));
+    if (!Array.isArray(list)) throw new Error('there are no orders in it.');
+    const valid = list.map(cleanOrder).filter((o) => o && appById(o.app)); // rows it can read, from apps it knows
+    if (list.length && !valid.length) throw new Error('none of its orders are ones Monetra knows.');
     const byApp = Object.groupBy(valid, (o) => o.app);
     let added = 0;
     const { connections } = await store.load();
     for (const [app, orders] of Object.entries(byApp)) {
-      if (!appById(app)) continue; // not an app this version knows
-      const res = await store.mergeOrders(app, orders);
+      const res = await store.mergeOrders(app, orders, { keep: true });
       added += res.added;
       // Give restored orders a card, so they show up and can be deleted.
       // Sample data needs no access; a real app stays "not connected" until
@@ -100,7 +105,8 @@ async function importBackup(file) {
       if (app === 'sample') await store.updateConnection(app, { connected: true, complete: true, error: null, count: res.total, lastSync: c?.lastSync || Date.now() });
       else await store.updateConnection(app, { count: res.total, ...(c ? {} : { connected: false }) });
     }
-    toast(`Restored ${num(valid.length)} orders (${num(added)} new).`);
+    const had = valid.length - added, odd = list.length - valid.length;
+    toast(`${added ? `Restored ${plural(added, 'order')}.` : 'Nothing new in that backup.'}${had ? ` ${num(had)} already here.` : ''}${odd ? ` ${num(odd)} could not be read.` : ''}`);
   } catch (e) {
     toast(`Could not read that backup: ${e.message}`, { error: true });
   }

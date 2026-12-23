@@ -83,7 +83,8 @@ async function openPocket(hash = '#/overview') {
 document.getElementById('open').addEventListener('click', () => openPocket());
 document.getElementById('sync').addEventListener('click', async () => {
   toast('Syncing…');
-  const res = await store.send({ type: 'syncAll' });
+  const res = await store.send({ type: 'syncAll' }).catch((e) => ({ ok: false, error: String(e?.message || e) }));
+  if (res?.error) return toast(res.error, { error: true });
   const failed = Object.entries(res?.results || {}).filter(([, r]) => !r.ok).map(([id]) => appById(id)?.name || id);
   if (failed.length) toast(`Could not sync ${failed.join(', ')}. Open Monetra for details.`, { error: true });
   else toast('All synced.');

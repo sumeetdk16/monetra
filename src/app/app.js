@@ -37,6 +37,7 @@ const ROUTES = [
 export const ui = {
   overview: { mode: 'flow', period: 'year', year: null },
   orders: { q: '', app: '', store: '', year: '', status: '', payment: '', from: '', to: '', sort: 'date', dir: -1, limit: 60 },
+  feedback: { about: '', text: '' },
   app: {},
 };
 

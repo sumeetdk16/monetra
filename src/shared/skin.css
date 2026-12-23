@@ -112,6 +112,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--text); box-shado
 /* chips that sit straight on the mat need a surface of their own */
 .lede .chip, .sub .chip, .view-head .chip { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
 .lede .chip.hl, .sub .chip.hl { color: var(--hl-text); }
+/* the Transactions total and the "to" between its dates sit on the mat too */
+.summary-line, .filters .dates > .faint { color: var(--on-mat); }
+.summary-line .chip.hl { background: var(--surface); color: var(--accent-ink); }
 
 /* the recap card is the one inverted card: ink on paper, in either theme (beats .card above) */
 .paper-card { background: var(--paper); box-shadow: var(--shadow); --peak: #a9d493; }

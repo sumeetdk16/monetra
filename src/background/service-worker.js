@@ -21,6 +21,7 @@
 
 import { APPS, appById, appsForUrl, sharesOrigin } from '../shared/apps.js';
 import { ADAPTERS } from '../adapters/index.js';
+import { stopIds } from '../shared/orders.js';
 import * as store from '../shared/store.js';
 
 const AUTO_SYNC_GAP = 30 * 60 * 1000; // refresh on visit at most every 30 min
@@ -43,7 +44,7 @@ class SyncError extends Error {
 // A worker that wakes up has no sync in flight, whatever storage says.
 // It also drops apps Monetra no longer reads (Meesho and Instamart, whose
 // websites do not list orders), so no card is left pointing at nothing.
-(async () => {
+const ready = (async () => {
   const { connections } = await store.load();
   for (const id of Object.keys(connections)) {
     if (!appById(id)) {
@@ -55,7 +56,7 @@ class SyncError extends Error {
   for (const [id, c] of Object.entries(connections)) {
     if (c.syncing) await store.updateConnection(id, { syncing: false, ...(c.error ? {} : { error: 'Sync was interrupted. Try again.' }) });
   }
-})();
+})().catch((e) => console.warn('start-up clean-up:', e));
 
 chrome.runtime.onInstalled.addListener(({ reason }) => {
   if (reason === 'install') chrome.tabs.create({ url: `${POCKET_URL}#/connections` });
@@ -67,6 +68,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
 });
 
 async function handle(msg) {
+  await ready; // or the clean-up could mark a sync that just began as interrupted
   switch (msg?.type) {
     case 'connect':
       return syncApp(msg.app, { first: true, interactive: true });
@@ -91,7 +93,7 @@ async function handle(msg) {
 // -------------------------------------------------------------------- sync
 async function syncAll() {
   const { connections } = await store.load();
-  const ids = APPS.filter((a) => a.ready && connections[a.id]?.connected).map((a) => a.id);
+  const ids = APPS.filter((a) => a.ready && connections[a.id]?.connected && !running.has(a.id)).map((a) => a.id);
   // Each shop reads in its own tab, so they can all run at once: the slowest
   // app sets the pace instead of the sum of all of them. Each shop still gets
   // one reader at a time.
@@ -109,13 +111,24 @@ async function syncApp(id, { tabId, first = false, interactive = false } = {}) {
   if (!app || !adapter) return { ok: false, error: 'No reader for this app yet.' };
   if (running.has(id)) return { ok: false, error: 'Already syncing.' };
 
+  running.add(id); // before the first await, so a second click cannot start a second read
+  try {
+    return await readOrders(app, adapter, { tabId, first, interactive });
+  } catch (e) {
+    return { ok: false, error: String(e?.message || e), code: 'error' };
+  } finally {
+    running.delete(id);
+  }
+}
+
+async function readOrders(app, adapter, { tabId, first, interactive }) {
+  const id = app.id;
   if (!(await chrome.permissions.contains({ origins: app.origins }))) {
     await store.updateConnection(id, { connected: false, syncing: false, error: 'Access was removed. Connect again to read orders.' });
     return { ok: false, error: `Monetra has no access to ${app.name}. Press Connect to allow it.` };
   }
 
   if (first) leaving.delete(id); // connected again right after a disconnect: this read counts
-  running.add(id);
   const patch = { connected: true, syncing: true, error: null, lastTry: Date.now() };
   if (first) patch.connectedAt = Date.now();
   const conn = await store.updateConnection(id, patch);
@@ -132,10 +145,10 @@ async function syncApp(id, { tabId, first = false, interactive = false } = {}) {
       if (tab.opened) opened = tab.id;
     }
 
-    // After one full read, only fetch until we meet an order we already have.
+    // After one full read, only fetch until we meet an order that is already here and settled.
     const { orders, settings } = await store.load();
     const knownIds = conn.complete
-      ? Object.values(orders).filter((o) => o.app === id).sort((a, b) => b.at - a.at).slice(0, 25).map((o) => o.id)
+      ? stopIds(Object.values(orders).filter((o) => o.app === id))
       : [];
 
     // The shop may have sent the tab to a sign-in page on another host.
@@ -234,7 +247,6 @@ async function syncApp(id, { tabId, first = false, interactive = false } = {}) {
     return { ok: false, error: message, code: e.code || 'error' };
   } finally {
     clearInterval(keepAlive);
-    running.delete(id);
     // A quiet tab we opened goes away again, unless you switched to it (to
     // sign in, say): closing it then would look like the shop crashed.
     if (opened) {

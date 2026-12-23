@@ -33,6 +33,11 @@ export function renderOrders(root, { state, ui, rerender }) {
   }
 
   const apps = ALL_APPS.filter((a) => all.some((o) => o.app === a.id));
+  // A filter whose choice is gone (you disconnected that app) would hide every
+  // order while its menu says "All".
+  if (f.app && !apps.some((a) => a.id === f.app)) f.app = '';
+  if (f.store && !all.some((o) => o.store === f.store)) f.store = '';
+  if (f.year && !all.some((o) => new Date(o.at).getFullYear() === Number(f.year))) f.year = '';
   const stores = [...new Set(all.filter((o) => !f.app || o.app === f.app).map((o) => o.store))].sort((a, b) => a.localeCompare(b));
   const years = [...new Set(all.map((o) => new Date(o.at).getFullYear()))].sort((a, b) => b - a);
   const list = sortOrders(filterOrders(all, f), f.sort, f.dir);
@@ -65,8 +70,10 @@ export function renderOrders(root, { state, ui, rerender }) {
   const q = root.querySelector('#q');
   let t;
   q.addEventListener('input', () => {
+    f.q = q.value; // now, so a sync landing mid-word cannot bring the old text back
+    f.limit = 60;
     clearTimeout(t);
-    t = setTimeout(() => { f.q = q.value; f.limit = 60; rerender(); }, 180);
+    t = setTimeout(rerender, 180);
   });
   root.querySelectorAll('[data-f]').forEach((el) => el.addEventListener('change', () => {
     f[el.dataset.f] = el.value;

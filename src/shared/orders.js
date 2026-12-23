@@ -38,6 +38,42 @@ export function makeOrder({ app, id, store, category, items = [], gross, refund 
   };
 }
 
+/**
+ * One row of a backup file, made safe to store, or null if it is not an order.
+ * A file can come from an older version or have been edited by hand, and one
+ * odd row must not be able to break every page that draws orders.
+ */
+export function cleanOrder(o) {
+  if (!o || typeof o !== 'object' || typeof o.app !== 'string' || !Number.isFinite(o.at)) return null;
+  const id = o.id ?? (typeof o.uid === 'string' && o.uid.startsWith(`${o.app}:`) ? o.uid.slice(o.app.length + 1) : '');
+  if (!['string', 'number'].includes(typeof id) || id === '') return null;
+  const refund = Number.isFinite(o.refund) ? o.refund : 0;
+  const gross = Number.isFinite(o.gross) ? o.gross : Number.isFinite(o.net) ? o.net + refund : null;
+  if (gross === null) return null;
+  return makeOrder({
+    app: o.app, id, gross, refund, at: o.at,
+    store: typeof o.store === 'string' ? o.store : '',
+    category: typeof o.category === 'string' ? o.category : 'Other',
+    items: Array.isArray(o.items) ? o.items : [],
+    status: STATUSES.includes(o.status) ? o.status : 'completed',
+    payment: PAYMENTS.includes(o.payment) ? o.payment : normalizePayment(o.payment),
+    sample: o.app === 'sample',
+  });
+}
+
+const STILL_MOVING = 45 * 24 * 3600 * 1000;
+/**
+ * The ids a repeat sync may stop at: it reads from the newest order down until
+ * it meets one of these. Anything still in progress has to be read again, so
+ * only orders older than the oldest of those count (one that has been "in
+ * progress" for over 45 days is not going to change).
+ */
+export function stopIds(orders, now = Date.now()) {
+  const moving = orders.filter((o) => o.status === 'pending' && now - o.at < STILL_MOVING).map((o) => o.at);
+  const before = moving.length ? Math.min(...moving) : Infinity;
+  return orders.filter((o) => o.at < before).sort((a, b) => b.at - a.at).slice(0, 25).map((o) => o.id);
+}
+
 /** "₹1,234.50", "Rs. 1234", 1234 → 1234.5 */
 export function parseAmount(v) {
   if (typeof v === 'number') return v;
