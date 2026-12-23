@@ -560,6 +560,14 @@ html[data-theme="light"] { --text: #0a1a0f; --dim: #12281a; --faint: #1a3123; --
 .close.on-paper .spot, .close.on-paper .spot .mint, .close.on-paper .pair, .close.on-paper .fine { color: transparent; text-decoration-color: transparent; }
 .close.on-paper .btn.primary, .close.on-paper .btn.primary:hover:not(:disabled) { background: transparent; color: transparent; }
 
+/* tells people the sheet can be dragged: sits just under it, only once the effect is running, and goes after the first drag */
+.close > .drag-hint { position: absolute; left: 0; right: 0; bottom: -18px; margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 600; color: var(--text); opacity: 0; transition: opacity 0.4s; }
+.close.on-paper > .drag-hint { opacity: 1; }
+.close.dragged > .drag-hint { opacity: 0; }
+.drag-hint svg { animation: drag-hint 2.4s ease-in-out infinite; }
+@keyframes drag-hint { 0%, 55%, 100% { transform: none; } 65% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { .drag-hint svg { animation: none; } }
+
 /* let the crumpled sheet leave the box: the section no longer clips, and rides above its neighbours */
 .close { overflow: visible; z-index: 5; }
 .close .paper-stage { pointer-events: none; }

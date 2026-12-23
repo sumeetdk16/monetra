@@ -467,11 +467,12 @@ current = { mode: 'none' };
     return new Promise((ok, no) => c.toBlob((b) => (b ? ok(URL.createObjectURL(b)) : no(new Error('sheet encode failed'))), 'image/png'));
   }
 
-  let mod = null, handle = null, timer = 0, lastW = 0;
+  let mod = null, handle = null, timer = 0, lastW = 0, turn = 0;
   async function build() {
     const box = close.getBoundingClientRect();
     if (!box.width || !box.height) return;
     lastW = Math.round(box.width);
+    const mine = ++turn; // a resize can start a second build while this one loads: only the newest mounts
     handle?.destroy();
     padY = 280;
     padX = Math.max(0, Math.min(280, Math.floor((document.documentElement.clientWidth - box.width) / 2)));
@@ -481,6 +482,7 @@ current = { mode: 'none' };
     const w = Math.round(box.width) - INSET * 2, h = Math.round(box.height) - INSET * 2;
     const k = Math.min(1.5, 1600 / w);
     const sheetUrl = await sheetImage(w, h, k);
+    if (mine !== turn) { URL.revokeObjectURL(sheetUrl); return; }
     handle = mod.mountPaperCrumple(stage, {
       src: sheetUrl,
       alt: 'Track smart. Spend wise.',
@@ -495,6 +497,8 @@ current = { mode: 'none' };
     });
     close.classList.add('on-paper');
   }
+  // "Drag this paper" has done its job once someone has
+  stage.addEventListener('pointerdown', () => close.classList.add('dragged'), { once: true });
   const fail = () => close.classList.remove('on-paper');
 
   new IntersectionObserver((entries, io) => {
